@@ -35,11 +35,12 @@ Settings live in `appsettings.json`. Override them with user secrets (Developmen
 | `Cors:AllowedOrigins` | Browser origins allowed to call the API. Empty means none |
 | `ForwardedHeaders:KnownProxies`, `KnownNetworks` | Reverse proxies whose forwarded headers are trusted |
 | `Database:ApplyMigrationsOnStartup` | Applies pending migrations when the API starts |
+| `HealthChecks` | Paths of the `/health/live` and `/health/ready` endpoints, database check timeout, optional API key for readiness |
 <!--#if (UseJwt) -->
 | `JwtSettings:JwtBearer:SecurityKey` | Signing key, at least 32 characters (required outside Development) |
 <!--#endif -->
 <!--#if (UseRateLimit) -->
-| `RateLimiting:PermitLimit`, `WindowSeconds` | Requests allowed per client address in each window |
+| `RateLimiting:AnonymousPermitLimit`, `AuthenticatedPermitLimit`, `Window` | Requests allowed in each window per client address, or per authenticated user |
 <!--#endif -->
 <!--#if (UseRedis) -->
 | `ConnectionStrings:Redis` | Redis server used for caching |

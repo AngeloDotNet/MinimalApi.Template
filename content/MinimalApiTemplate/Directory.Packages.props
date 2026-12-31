@@ -13,11 +13,11 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageVersion Include="Serilog.Expressions" Version="5.1.1" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageVersion Include="TinyAppEngine" Version="6.0.2" />
     <PackageVersion Include="TinyAppEngine.EFCore" Version="5.0.4" />
+    <PackageVersion Include="TinyAppEngine.HealthChecks" Version="1.0.4" />
     <PackageVersion Include="TinyAppEngine.Logging.Serilog" Version="2.0.6" />
     <PackageVersion Include="TinyAppEngine.Results.Abstractions" Version="1.0.2" />
     <PackageVersion Include="TinyAppEngine.Validations" Version="2.0.4" />

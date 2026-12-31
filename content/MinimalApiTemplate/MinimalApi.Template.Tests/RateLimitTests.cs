@@ -10,7 +10,7 @@ public class RateLimitTests
     [Fact]
     public async Task Requests_over_the_limit_are_rejected_but_health_checks_are_not()
     {
-        await using var factory = new ApiFactory().WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:PermitLimit", "1"));
+        await using var factory = new ApiFactory().WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:AnonymousPermitLimit", "1"));
         using var client = factory.CreateClient();
 
         using var first = await client.GetAsync("/api/v1/test/hello", CancellationToken);

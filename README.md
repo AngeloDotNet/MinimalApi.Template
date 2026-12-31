@@ -93,7 +93,7 @@ dotnet new minimalapi -n Shop --auth jwt --sample --otel --sql-version 2025
 |---|---|---|---|
 | `--auth` | `none`, `jwt` | `none` | JWT Bearer authentication and a protected sample endpoint |
 | `--sample` | flag | off | A `Product` CRUD with migration, validation, paging, auditing and soft delete |
-| `--rate-limit` | flag | off | Fixed window rate limiting per client address |
+| `--rate-limit` | flag | off | Rate limiting per authenticated user or client address |
 | `--otel` | flag | off | OpenTelemetry traces and metrics, exported through OTLP |
 | `--redis` | flag | off | `HybridCache` and output caching backed by Redis, with sample endpoints |
 | `--sql-logs` | flag | off | A Serilog sink writing to SQL Server |

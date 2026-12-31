@@ -2,6 +2,7 @@
 using AppEngine.EFCore.DependencyInjection;
 using AppEngine.EFCore.Interceptors;
 #endif
+using AppEngine.HealthChecks;
 using EntityFramework.Exceptions.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using MinimalApi.Template.DataAccessLayer;
@@ -47,8 +48,8 @@ internal static class PersistenceExtensions
 #endif
         });
 
-        builder.Services.AddHealthChecks()
-            .AddDbContextCheck<ApplicationDbContext>(tags: ["ready"]);
+        builder.Services.AddEngineHealthChecks(builder.Configuration)
+            .AddEngineDatabaseCheck<ApplicationDbContext>();
 
         return builder;
     }

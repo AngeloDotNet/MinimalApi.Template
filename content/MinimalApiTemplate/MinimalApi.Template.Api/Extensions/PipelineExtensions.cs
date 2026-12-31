@@ -1,6 +1,6 @@
 using AppEngine.EFCore.DependencyInjection;
+using AppEngine.HealthChecks;
 using AppEngine.OpenApi.Options;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using MinimalApi.Template.DataAccessLayer;
 using Scalar.AspNetCore;
 using Serilog;
@@ -43,11 +43,10 @@ internal static class PipelineExtensions
 #endif
 
         // "live" only says that the process responds; "ready" also checks the dependencies.
-        var live = app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-        var ready = app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 #if (UseRateLimit)
-        live.DisableRateLimiting();
-        ready.DisableRateLimiting();
+        app.MapEngineHealthChecks().DisableRateLimiting();
+#else
+        app.MapEngineHealthChecks();
 #endif
 
         // Discovers every IEndpointRouteHandlerBuilder of this assembly.

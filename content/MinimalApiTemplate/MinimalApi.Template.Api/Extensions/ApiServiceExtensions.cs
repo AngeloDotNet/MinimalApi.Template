@@ -1,6 +1,3 @@
-#if (UseRateLimit)
-using System.Threading.RateLimiting;
-#endif
 #if (UseJwt)
 using AppEngine.Auth;
 #endif
@@ -8,6 +5,10 @@ using AppEngine.Errors;
 using AppEngine.Localization;
 using AppEngine.OpenApi.Extensions;
 using AppEngine.OpenApi.Options;
+#if (UseRateLimit)
+using AppEngine.Security;
+using AppEngine.Security.Options;
+#endif
 using AppEngine.Serialization;
 using AppEngine.Tools.DependencyInjection;
 #if (UseJwt)
@@ -84,7 +85,9 @@ internal static class ApiServiceExtensions
 #endif
 #if (UseRateLimit)
 
-        AddRateLimiting(builder);
+        // Limits per authenticated user or client address: defaults in the AppEngine.Security documentation.
+        services.AddDefaultRateLimiting();
+        services.Configure<RateLimitingOptions>(builder.Configuration.GetSection("RateLimiting"));
 #endif
 #if (UseRedis)
 
@@ -134,23 +137,6 @@ internal static class ApiServiceExtensions
             }
         });
     }
-#if (UseRateLimit)
-
-    private static void AddRateLimiting(WebApplicationBuilder builder)
-    {
-        var permitLimit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 100);
-        var window = TimeSpan.FromSeconds(builder.Configuration.GetValue("RateLimiting:WindowSeconds", 60));
-
-        builder.Services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window }));
-        });
-    }
-#endif
 #if (UseRedis)
 
     private static void AddRedisCaching(WebApplicationBuilder builder)

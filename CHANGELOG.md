@@ -14,6 +14,12 @@ Work of 2026-12-13 on branch `feature/template-2.0`.
 - The invalid time zone error no longer repeats the value sent by the client.
 - **Breaking (`--sample`):** `GET /api/v1/products/paged` and `ProductRepository` were removed. The list `GET /api/v1/products?pageNumber=1&pageSize=20` of `TinyAppEngine.EFCore` is paged and works directly on the `DbContext`; a page size above 100 is answered with 400.
 
+### Rate limiting and health checks (2026-12-31)
+
+- `--rate-limit` uses `TinyAppEngine.Security` instead of hand-written code: limits apply per authenticated user or client address. The settings are now `RateLimiting:AnonymousPermitLimit` (100), `AuthenticatedPermitLimit` (300) and `Window` (one minute).
+- Health checks use `TinyAppEngine.HealthChecks` 1.0.4, which replaces `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore`. The paths stay `/health/live` and `/health/ready`, and the `HealthChecks` section configures them.
+- `--redis` still uses hand-written code: adopting `TinyAppEngine.Caching.Redis` waits for a new release of the AppEngine packages (#19).
+
 ### Branding (2026-12-31)
 
 - New package icon (`docs/icon.png`, set as `PackageIcon`) and new README banner.
