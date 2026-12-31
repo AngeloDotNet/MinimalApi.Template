@@ -14,6 +14,10 @@ Work of 2026-12-13 on branch `feature/template-2.0`.
 - The invalid time zone error no longer repeats the value sent by the client.
 - **Breaking (`--sample`):** `GET /api/v1/products/paged` and `ProductRepository` were removed. The list `GET /api/v1/products?pageNumber=1&pageSize=20` of `TinyAppEngine.EFCore` is paged and works directly on the `DbContext`; a page size above 100 is answered with 400.
 
+### Branding (2026-12-31)
+
+- New package icon (`docs/icon.png`, set as `PackageIcon`) and new README banner.
+
 ### Breaking changes
 
 - Sample routes moved from `/test2/test/...` to `/api/v1/test/...`.
