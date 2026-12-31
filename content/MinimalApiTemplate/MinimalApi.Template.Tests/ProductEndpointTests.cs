@@ -43,8 +43,11 @@ public class ProductEndpointTests
             using var updated = await client.PutAsJsonAsync($"/api/v1/products/{id}", new { name = "Mouse", price = 19.90m }, CancellationToken);
             Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
 
-            var page = await client.GetFromJsonAsync<JsonElement>("/api/v1/products/paged?page=1&pageSize=10", CancellationToken);
+            var page = await client.GetFromJsonAsync<JsonElement>("/api/v1/products?pageNumber=1&pageSize=10", CancellationToken);
             Assert.Equal("Mouse", Assert.Single(page.GetProperty("items").EnumerateArray()).GetProperty("name").GetString());
+
+            using var tooLarge = await client.GetAsync("/api/v1/products?pageNumber=1&pageSize=101", CancellationToken);
+            Assert.Equal(HttpStatusCode.BadRequest, tooLarge.StatusCode);
 
             using var deleted = await client.DeleteAsync($"/api/v1/products/{id}", CancellationToken);
             Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);

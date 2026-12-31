@@ -1,14 +1,10 @@
 #if (UseSample)
 using AppEngine.EFCore.DependencyInjection;
 using AppEngine.EFCore.Interceptors;
-using AppEngine.EFCore.Repositories.Interfaces;
 #endif
 using EntityFramework.Exceptions.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using MinimalApi.Template.DataAccessLayer;
-#if (UseSample)
-using MinimalApi.Template.DataAccessLayer.Products;
-#endif
 
 namespace MinimalApi.Template.Api.Extensions;
 
@@ -50,11 +46,6 @@ internal static class PersistenceExtensions
                 services.GetRequiredService<AuditSaveChangesInterceptor>());
 #endif
         });
-#if (UseSample)
-
-        builder.Services.AddPersistenceUoW<Product, int, ApplicationDbContext>();
-        builder.Services.AddScoped<IRepository<Product, int>, ProductRepository>();
-#endif
 
         builder.Services.AddHealthChecks()
             .AddDbContextCheck<ApplicationDbContext>(tags: ["ready"]);

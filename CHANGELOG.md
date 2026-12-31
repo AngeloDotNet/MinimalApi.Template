@@ -10,7 +10,7 @@ Work of 2026-12-13 on branch `feature/template-2.0`.
 - Results, errors, OpenAPI, authentication, localization and serialization now come from the `AppEngine.*` libraries instead of `AppEngine.Tools`.
 - **Breaking:** `CustomFailureReasons` and its 501 mapping were removed: `FailureReason` does not accept custom values.
 - The invalid time zone error no longer repeats the value sent by the client.
-- The `--sample` code is adapted in the following commit: until then that option does not build.
+- **Breaking (`--sample`):** `GET /api/v1/products/paged` and `ProductRepository` were removed. The list `GET /api/v1/products?pageNumber=1&pageSize=20` of `TinyAppEngine.EFCore` is paged and works directly on the `DbContext`; a page size above 100 is answered with 400.
 
 ### Breaking changes
 
