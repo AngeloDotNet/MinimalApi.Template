@@ -8,6 +8,8 @@ Work of 2026-12-13 on branch `feature/template-2.0`.
 
 - `TinyAppEngine` 6.0.2, `.EFCore` 5.0.4, `.Validations` 2.0.4; added `.Results.Abstractions` 1.0.2 and `.Logging.Serilog` 2.0.6; `.Tools` is no longer referenced directly.
 - Results, errors, OpenAPI, authentication, localization and serialization now come from the `AppEngine.*` libraries instead of `AppEngine.Tools`.
+- OpenTelemetry packages (`--otel`) 1.22.0.
+- **Breaking:** xUnit 4.0.4 with `xunit.runner.visualstudio` 4.0.2. `global.json` selects Microsoft.Testing.Platform for `dotnet test`, so some arguments, such as the test filter, differ.
 - **Breaking:** `CustomFailureReasons` and its 501 mapping were removed: `FailureReason` does not accept custom values.
 - The invalid time zone error no longer repeats the value sent by the client.
 - **Breaking (`--sample`):** `GET /api/v1/products/paged` and `ProductRepository` were removed. The list `GET /api/v1/products?pageNumber=1&pageSize=20` of `TinyAppEngine.EFCore` is paged and works directly on the `DbContext`; a page size above 100 is answered with 400.
