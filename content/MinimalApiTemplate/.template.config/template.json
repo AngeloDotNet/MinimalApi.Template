@@ -1,49 +1,124 @@
 {
-    "$schema": "http://json.schemastore.org/template",
-    "author": "Angelo Pirola",
-	//"classifications": [ "Web", "API", "ASP.NET", "Minimal API" ],
-	"classifications": [ "Web", "Web API", "API", "Minimal API" ],
-	"identity": "MinimalApi.Template",
-	//"name": "ASP.NET Core Web Minimal API custom",
-	"name": "API Web di ASP.NET Core (minimal API)",
-	"description": "Template per creare un progetto ASP.NET Core Web Minimal API, personalizzato per le mie esigenze.",
-	"shortName": "minimalapi",
-	"sourceName": "MinimalApi.Template",
-	"preferNameDirectory": true,
-	"tags": {
-		"language": "C#",
-		"type": "project"
-	},
-    "sources": [
-        {
-            "source": "./",
-            "target": "./",
-            "exclude": [
-                "**/[Bb]in/**",
-                "**/[Oo]bj/**",
-                ".template.config/**/*",
-                ".artifacts/**",
-                ".github/FUNDING.yml",
-                //".github/workflows/publish.yml",
-                ".vs/**"
-            ],
-            "modifiers": [
-                {
-                    "rename": {
-                        "_gitignore": ".gitignore"
-                    }
-                }
-            ]
-        }
-    ],
-    "symbols": {
-        "framework": {
-            "type": "parameter",
-            "choices": [
-                { "choice": "net10.0" }
-            ],
-            "defaultValue": "net10.0",
-            "replaces": "TargetFrameworkToken"
-        }
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Angelo Pirola",
+  "classifications": [ "Web", "Web API", "API", "Minimal API" ],
+  "identity": "MinimalApi.Template",
+  "name": "API Web di ASP.NET Core (minimal API)",
+  "description": "Template per creare un progetto ASP.NET Core Web Minimal API, personalizzato per le mie esigenze.",
+  "shortName": "minimalapi",
+  "sourceName": "MinimalApi.Template",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "guids": [ "6f1d4a52-3c9b-4f7e-9a41-2b8d5c0e7f13" ],
+  "symbols": {
+    "auth": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "Autenticazione dell'API.",
+      "choices": [
+        { "choice": "none", "description": "Nessuna autenticazione" },
+        { "choice": "jwt", "description": "JWT Bearer con endpoint protetto di esempio" }
+      ],
+      "defaultValue": "none"
+    },
+    "sample": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge un'entità CRUD di esempio con migrazione, validazione e paginazione." },
+    "rateLimit": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge il rate limiting per indirizzo IP." },
+    "otel": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge OpenTelemetry (trace e metriche, export OTLP)." },
+    "redis": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge HybridCache e output caching su Redis." },
+    "docker": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge Dockerfile e compose.yaml." },
+    "sqlLogs": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Scrive i log anche su SQL Server." },
+    "sqlVersion": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "Versione di SQL Server di destinazione (compatibility level).",
+      "choices": [
+        { "choice": "2019", "description": "Compatibility level 150" },
+        { "choice": "2022", "description": "Compatibility level 160" },
+        { "choice": "2025", "description": "Compatibility level 170" }
+      ],
+      "defaultValue": "2022"
+    },
+    "compatibilityLevel": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "160/*sql-compatibility-level*/",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          { "condition": "(sqlVersion == \"2019\")", "value": "150" },
+          { "condition": "(sqlVersion == \"2025\")", "value": "170" },
+          { "condition": "(sqlVersion == \"2022\")", "value": "160" }
+        ]
+      }
+    },
+    "sqlServerImage": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "2022-latest",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          { "condition": "(sqlVersion == \"2019\")", "value": "2019-latest" },
+          { "condition": "(sqlVersion == \"2025\")", "value": "2025-latest" },
+          { "condition": "(sqlVersion == \"2022\")", "value": "2022-latest" }
+        ]
+      }
+    },
+    "developmentSigningKey": {
+      "type": "generated",
+      "generator": "guid",
+      "parameters": { "defaultFormat": "n" },
+      "replaces": "DEVELOPMENT-ONLY-SIGNING-KEY-000"
+    },
+    "UseJwt": { "type": "computed", "value": "(auth == \"jwt\")" },
+    "UseSample": { "type": "computed", "value": "(sample)" },
+    "UseRateLimit": { "type": "computed", "value": "(rateLimit)" },
+    "UseOtel": { "type": "computed", "value": "(otel)" },
+    "UseRedis": { "type": "computed", "value": "(redis)" },
+    "UseDocker": { "type": "computed", "value": "(docker)" },
+    "UseSqlLogs": { "type": "computed", "value": "(sqlLogs)" }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        "**/artifacts/**",
+        "**/.vs/**",
+        "**/*.user",
+        "**/appsettings.local.json",
+        ".template.config/**/*"
+      ],
+      "rename": { "_gitignore": ".gitignore" },
+      "modifiers": [
+        { "condition": "(!UseJwt)", "exclude": [ "**/SecureEndpoints.cs", "**/SecureEndpointTests.cs" ] },
+        { "condition": "(!UseRateLimit)", "exclude": [ "**/RateLimitTests.cs" ] },
+        { "condition": "(!UseSample)", "exclude": [ "**/Products/**", "**/Migrations/**", "**/ProductEndpoints.cs", "**/ProductEndpointTests.cs" ] },
+        { "condition": "(!UseRedis)", "exclude": [ "**/CacheEndpoints.cs" ] },
+        { "condition": "(!UseDocker)", "exclude": [ "Dockerfile", "compose.yaml", ".dockerignore" ] }
+      ]
     }
+  ],
+  "SpecialCustomOperations": {
+    "**/*.yaml": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [ "#if" ],
+            "else": [ "#else" ],
+            "elseif": [ "#elseif" ],
+            "endif": [ "#endif" ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    }
+  }
 }

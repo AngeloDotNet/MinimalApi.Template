@@ -417,4 +417,7 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-/src/NETWebApiTemplate/appsettings.local.json
+
+# Local settings with secrets
+appsettings.local.json
+.env

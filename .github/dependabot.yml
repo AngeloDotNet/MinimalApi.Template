@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # TinyAppEngine packages live on a private feed and have to be updated manually.
+  - package-ecosystem: nuget
+    directory: /content/MinimalApiTemplate
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "TinyAppEngine*"

@@ -1,85 +1,149 @@
+<p align="center">
+  <img src="docs/banner.png" alt="MinimalApi.Template - a layered .NET 10 Minimal API starter" width="100%">
+</p>
+
 # MinimalApi.Template
 
-This is a template for creating a .NET web API project.
-It includes the necessary files and structure to get started quickly with building a minimal web API using the latest .NET SDK.
+A `dotnet new` template that creates a layered ASP.NET Core Minimal API on .NET 10, with persistence, logging, API versioning, OpenAPI documentation and tests already wired up. Optional features are added only when you ask for them.
 
-## 🏷️ Introduction
+[![ci](https://github.com/AngeloDotNet/MinimalApi.Template/actions/workflows/ci.yml/badge.svg)](https://github.com/AngeloDotNet/MinimalApi.Template/actions/workflows/ci.yml)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**MinimalApi.Template** is a project template designed to help developers quickly set up a .NET web minimal API project.
-It provides a basic structure and configuration to get you started with building your API without having to worry about the initial setup.
+## Contents
 
-## 🛠️ Installation
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Template options](#template-options)
+- [Generated solution](#generated-solution)
+- [Maintaining the template](#maintaining-the-template)
+- [Contributing](#contributing)
+- [License](#license)
 
-### Prerequisites
+## Features
 
-- .NET 10.0 SDK
+Every generated project includes:
 
-### Setup
+| Area | What you get |
+|---|---|
+| Architecture | API, business layer, data access layer and test projects |
+| Persistence | Entity Framework Core 10 with SQL Server, retry on failure, database exceptions as typed exceptions |
+| API | Minimal APIs discovered automatically, URL segment versioning, problem details for errors |
+| Documentation | OpenAPI with Swagger UI or Scalar, enabled in Development only by default |
+| Validation | FluentValidation endpoint filters |
+| Observability | Serilog structured logging, liveness and readiness health checks |
+| Security | CORS restricted to configured origins, forwarded headers limited to known proxies |
+| Quality | xUnit integration tests, `.editorconfig`, central package management, NuGet audit |
 
-The package is available on [BaGet](http://nuget.aepserver.it/packages/MinimalApi.Template), to install it use the following command in your terminal:
+## Requirements
 
-```shell
-dotnet new install MinimalApi.Template
-```
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- SQL Server 2019 or later, to run the generated API against a database
+- Access to the BaGet feed `nuget.aepserver.it`, which hosts the template and the `TinyAppEngine` packages
+- Docker, only for the `--docker` option
+
+## Installation
+
+1. Add the package source.
+
+   ```shell
+   dotnet nuget add source http://nuget.aepserver.it/v3/index.json --name Baget --allow-insecure-connections
+   ```
+
+2. Install the template.
+
+   ```shell
+   dotnet new install MinimalApi.Template
+   ```
 
 > [!WARNING]
-> If you see the message "Could not install MinimalApi.Template. The package does not exist."
-<!--
-> If you need to force the template installation, you can use the following command:
+> The feed is served over HTTP, so packages are not protected in transit. Use it only on networks you trust.
 
-<img width="1189" height="338" alt="image" src="https://github.com/user-attachments/assets/e1810ba8-6e10-4c64-be62-56761d5521c2" />
-<br />
--->
+To update, run `dotnet new update`. To remove the template, run `dotnet new uninstall MinimalApi.Template`.
 
-You will need to run the command with the --force option to install the template correctly, as shown in the line below.
+## Quick start
 
 ```shell
-dotnet new install MinimalApi.Template --force
+dotnet new minimalapi -n Shop
+cd Shop
+
+dotnet user-secrets set "ConnectionStrings:SqlConnection" "<your connection string>" --project Shop.Api
+dotnet run --project Shop.Api
 ```
 
-> [!IMPORTANT]
-> Since the template is published to Baget (and not to NuGet), you need to add a new dedicated NuGet source using the following command:
+The API listens on `https://localhost:5001`. In Development the documentation UI is served at the root address.
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/v1/test/hello` | Greeting message |
+| `GET /api/v1/test/datetime` | Current time, in the time zone of the optional `x-time-zone` header |
+| `GET /health/live` | The process is running |
+| `GET /health/ready` | The dependencies are reachable |
+| `GET /openapi/v1.json` | OpenAPI document |
+
+## Template options
 
 ```shell
-dotnet nuget add source http://nuget.aepserver.it/v3/index.json --allow-insecure-connections --name Baget
+dotnet new minimalapi -n Shop --auth jwt --sample --otel --sql-version 2025
 ```
 
-To delete the template, it using the following command in the terminal:
+| Option | Values | Default | Adds |
+|---|---|---|---|
+| `--auth` | `none`, `jwt` | `none` | JWT Bearer authentication and a protected sample endpoint |
+| `--sample` | flag | off | A `Product` CRUD with migration, validation, paging, auditing and soft delete |
+| `--rate-limit` | flag | off | Fixed window rate limiting per client address |
+| `--otel` | flag | off | OpenTelemetry traces and metrics, exported through OTLP |
+| `--redis` | flag | off | `HybridCache` and output caching backed by Redis, with sample endpoints |
+| `--sql-logs` | flag | off | A Serilog sink writing to SQL Server |
+| `--docker` | flag | off | `Dockerfile`, `.dockerignore` and `compose.yaml` |
+| `--sql-version` | `2019`, `2022`, `2025` | `2022` | The matching EF Core compatibility level |
+
+Run `dotnet new minimalapi --help` to list the options from the command line.
+
+## Generated solution
+
+```text
+Shop/
+├── Shop.Api/                 Host, endpoints, configuration
+├── Shop.BusinessLayer/       Business logic and validators, independent of HTTP
+├── Shop.DataAccessLayer/     DbContext, entities, migrations
+├── Shop.Tests/               Integration tests
+├── Directory.Build.props     Shared build settings
+├── Directory.Packages.props  Package versions
+├── global.json               Required SDK
+└── README.md                 Configuration and day-to-day commands
+```
+
+Dependencies point in one direction: `Api` → `BusinessLayer` → `DataAccessLayer`.
+
+Configuration, secrets, migrations, tests and containers are described in the `README.md` of the generated project ([source](content/MinimalApiTemplate/README.md)).
+
+## Maintaining the template
+
+The template content lives in [`content/MinimalApiTemplate`](content/MinimalApiTemplate). Optional code is delimited by `#if (UseXxx)` blocks, driven by the symbols in [`template.json`](content/MinimalApiTemplate/.template.config/template.json), so verify changes on a generated project rather than on the source folder.
 
 ```shell
-dotnet new uninstall MinimalApi.Template
+dotnet pack MinimalApi.Template.csproj -c Release -o ./out
+dotnet new install ./out/MinimalApi.Template.<version>.nupkg
+dotnet new minimalapi -n Demo -o ../Demo --sample
+cd ../Demo
+dotnet build -warnaserror
+dotnet test
 ```
 
-> [!TIP]
-> To update the template, you will need to uninstall the template and then reinstall it using the terminal commands above.
+The [`ci`](.github/workflows/ci.yml) workflow repeats these steps for each option and for all of them together.
 
-## 🚀 Getting Started
+To release a new version:
 
-To create a new Web API project using this template, run the following command in your terminal:
+1. Update `PackageVersion` in `MinimalApi.Template.csproj` and describe the changes in [CHANGELOG.md](CHANGELOG.md).
+2. Push a matching tag, for example `v2.0.0`. The [`publish`](.github/workflows/publish.yml) workflow verifies the template and pushes the package.
 
-```shell
-dotnet new minimalapi -n <YourProjectName>
-```
+## Contributing
 
-<!--
-## 💡 Usage Examples
--->
+Issues and pull requests are welcome. Create a feature branch, keep the change focused and make sure the `ci` workflow passes.
 
-## 📜 License
+## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-<!-->
-## ⭐ Give a Star
-
-Don't forget that if you find this project helpful, please give it a ⭐ on GitHub to show your support and help others discover it.
-
-## 🤝 Contributing
-
-Contributions are always welcome. Feel free to report issues and submit pull requests to the repository, following the steps below:
-
-1. Fork the repository
-2. Create a feature branch (starting from the develop branch)
-3. Make your changes
-4. Submit a pull requests (targeting develop)
--->
+Released under the [MIT License](LICENSE).

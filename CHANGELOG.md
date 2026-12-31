@@ -1,0 +1,65 @@
+# Changelog
+
+## 2.0.0 - not committed, not published
+
+Work of 2026-12-13 on branch `feature/template-2.0`.
+
+### Breaking changes
+
+- Sample routes moved from `/test2/test/...` to `/api/v1/test/...`.
+- `GET datetime` returns a `DateTimeOffset` (UTC without the `x-time-zone` header) instead of server local time as text.
+- CORS allows only the origins in `Cors:AllowedOrigins`.
+- OpenAPI and the documentation UI are exposed only when `ApiDocumentation:Enabled` is true.
+- The API project folder is now `<Name>.Api`.
+- The `--framework` option, which had no effect, was removed.
+
+### Fixed
+
+- Any origin could call the API with credentials.
+- An invalid time zone was answered with HTTP 200.
+- The generated `.gitignore` was placed in the API folder instead of the solution root.
+- `bin`, `obj` and `artifacts` folders could end up in the template package.
+- The generated `NuGet.config` did not declare the `nuget.org` source it mapped.
+- Vulnerable transitive package `Microsoft.Bcl.Cryptography` 10.0.2.
+- EF Core logged to the console bypassing Serilog, and pending model changes were silenced.
+- Default Swagger credentials removed from `appsettings.json`.
+
+### Added
+
+- Options `--auth jwt`, `--sample`, `--rate-limit`, `--otel`, `--redis`, `--sql-logs`, `--docker`, `--sql-version`.
+- Test project, health checks, `global.json`, `.editorconfig`, central package management, NuGet audit, user secrets.
+- README for the generated project, `ci` workflow, Dependabot, README banner.
+
+### Changed
+
+- .NET packages updated to 10.0.16, TinyAppEngine packages to the latest versions of the private feed.
+- `Program.cs` split into extension methods; packages referenced by the project that uses them.
+- Unused `UseResponseCaching`, `ClientTimeProvider` and references removed.
+- Publishing now runs on `v*` tags, after `ci`, instead of on every push to `main`.
+- `README.md` rewritten.
+
+### Not verified
+
+- Run against a real SQL Server: LocalDB on the development machine does not start. The CRUD was tested on a temporary SQLite copy, and the migration matches the model.
+- `Dockerfile` and `compose.yaml`: Docker is not installed.
+- Runtime behaviour of `--redis`, `--sql-logs` and `--otel` with real servers (they build and the tests pass).
+- GitHub workflows and Dependabot: they run only after a push.
+
+### Known issues in the AppEngine library (separate repository)
+
+AppEngine is under a massive refactoring. These notes come from its local sources as of 2026-12-13 and may be outdated. The template pins exact `TinyAppEngine` versions: after upgrading them, run every template option again.
+
+- `Result<T>` with a value type answers a failure with the default value instead of problem details.
+- `AddVersioningApi` ignores its versioning options (`options => options = apiVersionOptions`).
+- `DefaultExceptionHandler` exposes exception type and message in every environment.
+- `SwaggerBasicAuthenticationMiddleware` does not protect `/openapi/*.json`.
+- `AddHttpJsonOptions` omits `0` and `false` from JSON responses.
+
+### Proposed commits
+
+1. `fix!: restrict CORS, hide API docs outside development, fix packaging and gitignore`
+2. `build: update to .NET 10.0.16 with central package management`
+3. `refactor!: split startup, rename API folder, rewrite sample endpoints`
+4. `feat: add optional template features and tests`
+5. `ci: verify every template option, publish on tags`
+6. `docs: rewrite README, add banner and changelog`
