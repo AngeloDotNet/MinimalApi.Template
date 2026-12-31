@@ -1,4 +1,4 @@
-using AppEngine.Logging;
+using AppEngine.Logging.Serilog;
 #if (UseOtel)
 using OpenTelemetry;
 using OpenTelemetry.Metrics;

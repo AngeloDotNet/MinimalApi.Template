@@ -1,25 +1,26 @@
 #if (UseRateLimit)
 using System.Threading.RateLimiting;
 #endif
-using AppEngine.Tools;
-using AppEngine.Tools.DependencyInjection;
-using AppEngine.Tools.Extensions;
-using AppEngine.Tools.OperationResults.AspNetCore.Http;
-using AppEngine.Tools.Settings;
 #if (UseJwt)
-using AppEngine.Tools.SimpleAuthentication;
+using AppEngine.Auth;
 #endif
-using AppEngine.Tools.TimeZoneService;
-using AppEngine.Tools.TimeZoneService.Interfaces;
+using AppEngine.Errors;
+using AppEngine.Localization;
+using AppEngine.OpenApi.Extensions;
+using AppEngine.OpenApi.Options;
+using AppEngine.Serialization;
+using AppEngine.Tools.DependencyInjection;
+#if (UseJwt)
+using AppEngine.Tools.Options;
+#endif
 using AppEngine.Validations.Validation;
-using AppEngine.Versioning.Options;
 using FluentValidation;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Net.Http.Headers;
 using Microsoft.OpenApi;
 using MinimalApi.Template.Api.Context;
 using MinimalApi.Template.BusinessLayer;
-using OperationResultErrorFormat = AppEngine.Tools.OperationResults.AspNetCore.Http.ErrorResponseFormat;
+using ResultErrorFormat = AppEngine.Results.ErrorResponseFormat;
 using ValidationErrorFormat = AppEngine.Validations.Validation.ErrorResponseFormat;
 
 namespace MinimalApi.Template.Api.Extensions;
@@ -33,20 +34,11 @@ internal static class ApiServiceExtensions
         services.ConfigureAndGet<SwaggerSettings>(builder.Configuration, nameof(SwaggerSettings));
 
         services.AddSingleton(TimeProvider.System);
-        services.AddSingleton<ITimeZoneService, TimeZoneService>();
+        services.AddClientTimeZone();
         services.AddSingleton<ClockService>();
         services.AddScoped(typeof(EndpointContext<>));
 
-        services.AddOperationResult(options =>
-        {
-            options.ErrorResponseFormat = OperationResultErrorFormat.List;
-
-            // Maps application failure reasons to HTTP status codes.
-            options.StatusCodesMapping.Add(CustomFailureReasons.NotAvailable, StatusCodes.Status501NotImplemented);
-
-            // Set to false to use HTTP status codes directly as failure reasons.
-            //options.MapStatusCodes = false;
-        });
+        services.AddApiResults(options => options.ErrorResponseFormat = ResultErrorFormat.List);
 
         services.AddHttpJsonOptions();
         services.AddRequestLocalization(appSettings.SupportedCultures.Distinct().ToArray());
@@ -76,7 +68,11 @@ internal static class ApiServiceExtensions
         openApiSettings.AddSimpleAuthentication = true;
 #endif
 
-        services.AddVersioningApi(appSettings.ApiVersions, builder.Configuration, openApiSettings, [], null!);
+#if (UseJwt)
+        services.AddVersioningApi(appSettings.ApiVersions, builder.Configuration, openApiSettings, [], new KeyCloakSettings());
+#else
+        AppEngine.OpenApi.DependencyInjection.ServiceCollectionExtensions.AddVersioningApi(services, appSettings.ApiVersions, builder.Configuration, openApiSettings, []);
+#endif
         services.AddDefaultProblemDetails();
         services.AddDefaultExceptionHandler();
 

@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
-    <PackageReference Include="TinyAppEngine.Tools" />
+    <PackageReference Include="TinyAppEngine.Results.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>

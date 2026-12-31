@@ -1,5 +1,5 @@
 using AppEngine.EFCore.DependencyInjection;
-using AppEngine.Tools.Settings;
+using AppEngine.OpenApi.Options;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using MinimalApi.Template.DataAccessLayer;
 using Scalar.AspNetCore;
@@ -68,6 +68,6 @@ internal static class PipelineExtensions
 
         // One OpenAPI document for each API version.
         app.MapOpenApi().WithDocumentPerVersion();
-        AppEngine.Tools.DependencyInjection.ServiceCollectionExtensions.MapDocumentationTool(appSettings, tool, swaggerSettings, scalarSettings, app);
+        AppEngine.OpenApi.DependencyInjection.ServiceCollectionExtensions.MapDocumentationTool(appSettings, tool, swaggerSettings, scalarSettings, app);
     }
 }

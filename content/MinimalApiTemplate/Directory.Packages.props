@@ -16,10 +16,11 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageVersion Include="Serilog.Expressions" Version="5.1.1" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
-    <PackageVersion Include="TinyAppEngine" Version="1.0.65" />
-    <PackageVersion Include="TinyAppEngine.EFCore" Version="1.0.31" />
-    <PackageVersion Include="TinyAppEngine.Tools" Version="1.0.138" />
-    <PackageVersion Include="TinyAppEngine.Validations" Version="1.0.17" />
+    <PackageVersion Include="TinyAppEngine" Version="6.0.2" />
+    <PackageVersion Include="TinyAppEngine.EFCore" Version="5.0.4" />
+    <PackageVersion Include="TinyAppEngine.Logging.Serilog" Version="2.0.6" />
+    <PackageVersion Include="TinyAppEngine.Results.Abstractions" Version="1.0.2" />
+    <PackageVersion Include="TinyAppEngine.Validations" Version="2.0.4" />
     <!--#if (UseSqlLogs) -->
     <PackageVersion Include="Serilog.Sinks.MSSqlServer" Version="10.0.1" />
     <!--#endif -->

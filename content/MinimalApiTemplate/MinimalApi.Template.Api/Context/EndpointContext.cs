@@ -1,4 +1,4 @@
-using AppEngine.Tools.TimeZoneService.Interfaces;
+using AppEngine.Localization.Interfaces;
 
 namespace MinimalApi.Template.Api.Context;
 

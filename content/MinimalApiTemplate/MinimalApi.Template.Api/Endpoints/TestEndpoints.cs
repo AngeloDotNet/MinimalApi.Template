@@ -32,8 +32,8 @@ public class TestEndpoints : IEndpointRouteHandlerBuilder
 
         if (!result.Success)
         {
-            // CreateResponse turns a failed Result into a problem details response with the matching status code.
-            return context.HttpContext.CreateResponse(result);
+            // ToApiResponse turns a failed Result into a problem details response with the matching status code.
+            return result.ToApiResponse(context.HttpContext);
         }
 
         return TypedResults.Ok(result.Content);

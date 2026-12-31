@@ -1,4 +1,4 @@
-using AppEngine.Tools.OperationResults;
+using AppEngine.Results;
 
 namespace MinimalApi.Template.BusinessLayer;
 
@@ -25,8 +25,8 @@ public class ClockService(TimeProvider timeProvider)
 
         if (!TimeZoneInfo.TryFindSystemTimeZoneById(timeZoneId, out var timeZone))
         {
-            return Result.Fail(FailureReasons.ClientError, "Unable to find the time zone",
-                $"The time zone '{timeZoneId}' is invalid or is not available on the system");
+            return Result.Fail(FailureReason.BadRequest, "Unable to find the time zone",
+                "The time zone is invalid or is not available on the system");
         }
 
         return new CurrentTime(TimeZoneInfo.ConvertTime(now, timeZone));

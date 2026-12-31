@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using AppEngine.Tools.SimpleAuthentication.JwtBearer.Interfaces;
+using AppEngine.Auth.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MinimalApi.Template.Tests;

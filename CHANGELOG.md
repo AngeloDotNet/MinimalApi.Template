@@ -4,6 +4,14 @@
 
 Work of 2026-12-13 on branch `feature/template-2.0`.
 
+### AppEngine packages (2026-12-31)
+
+- `TinyAppEngine` 6.0.2, `.EFCore` 5.0.4, `.Validations` 2.0.4; added `.Results.Abstractions` 1.0.2 and `.Logging.Serilog` 2.0.6; `.Tools` is no longer referenced directly.
+- Results, errors, OpenAPI, authentication, localization and serialization now come from the `AppEngine.*` libraries instead of `AppEngine.Tools`.
+- **Breaking:** `CustomFailureReasons` and its 501 mapping were removed: `FailureReason` does not accept custom values.
+- The invalid time zone error no longer repeats the value sent by the client.
+- The `--sample` code is adapted in the following commit: until then that option does not build.
+
 ### Breaking changes
 
 - Sample routes moved from `/test2/test/...` to `/api/v1/test/...`.
