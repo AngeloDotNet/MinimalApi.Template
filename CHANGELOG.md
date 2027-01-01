@@ -4,6 +4,10 @@
 
 Work of 2026-12-13 on branch `feature/template-2.0`.
 
+### Readmes in Italian and English (2027-01-01)
+
+- `README.md` is now in Italian and `README.en.md` in English, both in the repository root and in the generated project; documentation added to the wiki.
+
 ### Protected product endpoints (2027-01-01)
 
 - With `--auth jwt --sample`, all the product endpoints now require a token: before this change anyone could create, update and delete products.

@@ -1,92 +1,100 @@
 # MinimalApi.Template
 
-ASP.NET Core Minimal API on .NET 10, created with the `dotnet new minimalapi` template.
+**Italiano** · [English](README.en.md)
 
-## Projects
+Minimal API ASP.NET Core su .NET 10, creata con il template `dotnet new minimalapi`. [Documentazione del template](http://wiki.aepserver.it/minimalapi-template/intro).
 
-| Project | Responsibility |
+## Progetti
+
+| Progetto | Responsabilità |
 |---|---|
-| `MinimalApi.Template.Api` | Host, endpoints, configuration |
-| `MinimalApi.Template.BusinessLayer` | Business logic and validators, independent of HTTP |
-| `MinimalApi.Template.DataAccessLayer` | DbContext, entities, migrations |
-| `MinimalApi.Template.Tests` | Integration tests |
+| `MinimalApi.Template.Api` | Host, endpoint, configurazione |
+| `MinimalApi.Template.BusinessLayer` | Logica e validatori, indipendenti da HTTP |
+| `MinimalApi.Template.DataAccessLayer` | DbContext, entità, migrazioni |
+| `MinimalApi.Template.Tests` | Test di integrazione |
 
-## Getting started
+## Avvio
 
-Store the connection string outside the repository, then run the API:
+Salva la stringa di connessione fuori dal repository, poi avvia l'API:
 
 ```shell
-dotnet user-secrets set "ConnectionStrings:SqlConnection" "<connection string>" --project MinimalApi.Template.Api
+dotnet user-secrets set "ConnectionStrings:SqlConnection" "<stringa di connessione>" --project MinimalApi.Template.Api
 dotnet run --project MinimalApi.Template.Api
 ```
 
-The API listens on `https://localhost:5001`.
+L'API risponde su `https://localhost:5001`.
 
-## Configuration
+## Configurazione
 
-Settings live in `appsettings.json`. Override them with user secrets (Development) or environment variables, using `__` as the section separator.
+Le impostazioni sono in `appsettings.json`. Si sovrascrivono con gli User Secrets (Development) o con variabili d'ambiente, usando `__` come separatore di sezione.
 
-| Key | Purpose |
+| Chiave | A cosa serve |
 |---|---|
-| `ConnectionStrings:SqlConnection` | Application database (required) |
-| `AppSettings:ApiVersions` | Published API versions |
-| `AppSettings:ApiDocumentationTool` | `None`, `SwaggerUI` or `Scalar` |
-| `ApiDocumentation:Enabled` | Exposes OpenAPI and the documentation UI. On in Development only |
-| `Cors:AllowedOrigins` | Browser origins allowed to call the API. Empty means none |
-| `ForwardedHeaders:KnownProxies`, `KnownNetworks` | Reverse proxies whose forwarded headers are trusted |
-| `Database:ApplyMigrationsOnStartup` | Applies pending migrations when the API starts |
-| `HealthChecks` | Paths of the `/health/live` and `/health/ready` endpoints, database check timeout, optional API key for readiness |
+| `ConnectionStrings:SqlConnection` | Database dell'applicazione (obbligatoria) |
+| `AppSettings:ApiVersions` | Versioni dell'API pubblicate |
+| `AppSettings:ApiDocumentationTool` | `None`, `SwaggerUI` o `Scalar` |
+| `ApiDocumentation:Enabled` | Espone OpenAPI e interfaccia di documentazione. Attivo solo in Development |
+| `Cors:AllowedOrigins` | Origini del browser ammesse a chiamare l'API. Vuoto significa nessuna |
+| `ForwardedHeaders:KnownProxies`, `KnownNetworks` | Reverse proxy di cui si accettano i forwarded headers |
+| `Database:ApplyMigrationsOnStartup` | Applica le migrazioni in sospeso all'avvio |
+| `HealthChecks` | Percorsi di `/health/live` e `/health/ready`, timeout del controllo sul database, API key facoltativa per la readiness |
 <!--#if (UseJwt) -->
-| `JwtSettings:JwtBearer:SecurityKey` | Signing key, at least 32 characters (required outside Development) |
+| `JwtSettings:JwtBearer:SecurityKey` | Chiave di firma, almeno 32 caratteri (obbligatoria fuori da Development) |
 <!--#endif -->
 <!--#if (UseRateLimit) -->
-| `RateLimiting:AnonymousPermitLimit`, `AuthenticatedPermitLimit`, `Window` | Requests allowed in each window per client address, or per authenticated user |
+| `RateLimiting:AnonymousPermitLimit`, `AuthenticatedPermitLimit`, `Window` | Richieste ammesse in ogni finestra per indirizzo del client o per utente autenticato |
 <!--#endif -->
 <!--#if (UseRedis) -->
-| `ConnectionStrings:Redis` | Redis server used for caching |
+| `ConnectionStrings:Redis` | Server Redis usato per la cache |
 <!--#endif -->
 <!--#if (UseSqlLogs) -->
-| `ConnectionStrings:LogsConnection` | Log database. The database must exist, the table is created automatically |
+| `ConnectionStrings:LogsConnection` | Database dei log. Il database deve esistere, la tabella viene creata da sola |
 <!--#endif -->
 <!--#if (UseOtel) -->
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector. Telemetry is exported only when set |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Collector OTLP. La telemetria viene esportata solo se impostato |
 <!--#endif -->
 
-## Adding endpoints
+## Aggiungere endpoint
 
-Implement `IEndpointRouteHandlerBuilder` in the `Api` project: it is discovered at startup. See `Endpoints/TestEndpoints.cs`. Return failures as `Result` and convert them with `HttpContext.CreateResponse`.
+Implementa `IEndpointRouteHandlerBuilder` nel progetto `Api`: viene scoperto all'avvio. Vedi `Endpoints/TestEndpoints.cs`. Restituisci gli errori come `Result` e convertili con `result.ToApiResponse(HttpContext)`.
 
 > [!NOTE]
-> Use a reference type as the content of `Result<T>`. With a value type, a failed result is answered with the default value instead of the problem details.
+> Come contenuto di `Result<T>` usa un tipo riferimento. Con un tipo valore, un risultato fallito risponde con il valore predefinito invece dei problem details.
 <!--#if (UseJwt) -->
 
-## Authentication
+## Autenticazione
 
-Endpoints marked with `RequireAuthorization()` expect a JWT Bearer token, see `Endpoints/SecureEndpoints.cs`. Issue tokens from your login endpoint with `IJwtBearerService.CreateTokenAsync`.
+Gli endpoint con `RequireAuthorization()` richiedono un token JWT Bearer, vedi `Endpoints/SecureEndpoints.cs`. I token si emettono dal tuo endpoint di login con `IJwtBearerService.CreateTokenAsync`.
 <!--#if (UseSample) -->
 
-All the product endpoints, reads included, require a token.
+Tutti gli endpoint dei prodotti, letture comprese, richiedono un token.
 <!--#endif -->
 
-`appsettings.Development.json` contains a key generated for local development only. Never use it in another environment.
+`appsettings.Development.json` contiene una chiave generata per il solo sviluppo locale. Non usarla in altri ambienti.
+<!--#endif -->
+<!--#if (UseRedis) -->
+
+## Cache
+
+`Endpoints/CacheEndpoints.cs` mostra le due cache: `GET /api/v1/cache/data` usa `HybridCache` (memoria, poi Redis), `GET /api/v1/cache/output` memorizza l'intera risposta con l'output caching. Entrambe scadono dopo 30 secondi.
 <!--#endif -->
 
-## Database migrations
+## Migrazioni del database
 
 ```shell
 dotnet tool install --global dotnet-ef
-dotnet ef migrations add <Name> -p MinimalApi.Template.DataAccessLayer -s MinimalApi.Template.Api
+dotnet ef migrations add <Nome> -p MinimalApi.Template.DataAccessLayer -s MinimalApi.Template.Api
 dotnet ef database update -p MinimalApi.Template.DataAccessLayer -s MinimalApi.Template.Api
 ```
 
-## Tests
+## Test
 
 ```shell
 dotnet test
 ```
 <!--#if (UseSample) -->
 
-The CRUD test needs a SQL Server and is skipped otherwise. It creates a temporary database and deletes it:
+Il test del CRUD richiede un SQL Server, altrimenti viene saltato. Crea un database temporaneo e poi lo elimina:
 
 ```shell
 # PowerShell
@@ -96,18 +104,18 @@ dotnet test
 <!--#endif -->
 <!--#if (UseDocker) -->
 
-## Containers
+## Container
 
-Create a `.env` file (ignored by Git) with a strong password, then start the stack:
+Crea un file `.env` (ignorato da Git) con una password robusta, poi avvia lo stack:
 
 ```shell
-echo "SA_PASSWORD=<strong password>" > .env
+echo "SA_PASSWORD=<password robusta>" > .env
 docker compose up --build
 ```
 
-The API is available at `http://localhost:8080`. The compose file is meant for local development.
+L'API è disponibile su `http://localhost:8080`. Il file compose serve allo sviluppo locale.
 <!--#endif -->
 
-## Package sources
+## Sorgenti dei pacchetti
 
-`TinyAppEngine` packages come from a private HTTP feed declared in `NuGet.config`. The build machine must be able to reach it.
+I pacchetti `TinyAppEngine` arrivano da un feed privato HTTP dichiarato in `NuGet.config`. La macchina che compila deve poterlo raggiungere.
