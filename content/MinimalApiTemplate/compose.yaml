@@ -1,0 +1,51 @@
+# Local development only. Set the database password in a ".env" file next to this one: SA_PASSWORD=...
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__SqlConnection: "Data Source=sqlserver;Initial Catalog=MinimalApi.Template;User ID=sa;Password=${SA_PASSWORD:?set SA_PASSWORD};TrustServerCertificate=True"
+#if (UseSqlLogs)
+      ConnectionStrings__LogsConnection: "Data Source=sqlserver;Initial Catalog=MinimalApi.Template;User ID=sa;Password=${SA_PASSWORD:?set SA_PASSWORD};TrustServerCertificate=True"
+#endif
+      Database__ApplyMigrationsOnStartup: "true"
+#if (UseRedis)
+      ConnectionStrings__Redis: "redis:6379"
+#endif
+#if (UseOtel)
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://dashboard:18889"
+#endif
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:?set SA_PASSWORD}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"]
+      interval: 10s
+      retries: 10
+#if (UseRedis)
+
+  redis:
+    image: redis:8-alpine
+#endif
+#if (UseOtel)
+
+  dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    ports:
+      - "18888:18888"
+#endif
+
+volumes:
+  sqlserver-data:

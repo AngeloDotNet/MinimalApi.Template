@@ -1,32 +1,45 @@
 name: publish
 
+# Publishing is explicit: push a tag "v<PackageVersion>", for example v2.0.0.
 on:
   push:
-    branches: [ main ]
+    tags: [ 'v*' ]
+
+permissions:
+  contents: read
 
 env:
-  NET_VERSION: '10.x'
   PROJECT_FILENAME: MinimalApi.Template.csproj
 
 jobs:
-  build:
-    name: Publish on NuGet
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish to the NuGet feed
+    needs: verify
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-      with:
-        fetch-depth: 0 # avoid shallow clone so nbgv can do its work.
+      - name: Checkout
+        uses: actions/checkout@v6
 
-    - name: Setup .NET SDK ${{ env.NET_VERSION }}
-      uses: actions/setup-dotnet@v5
-      with:
-        dotnet-version: ${{ env.NET_VERSION }}
-        dotnet-quality: 'ga'
-    
-    - name: Package
-      run: dotnet pack -c Release -o . ./${{ env.PROJECT_FILENAME }}
-    
-    - name: Publish on NuGet
-      run: dotnet nuget push *.nupkg -k ${{ secrets.BAGET_API_KEY }} -s ${{ secrets.BAGET_HOST }} --allow-insecure-connections --skip-duplicate
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.x
+
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(dotnet msbuild "$PROJECT_FILENAME" -getProperty:PackageVersion)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match PackageVersion $version"
+            exit 1
+          fi
+
+      - name: Pack
+        run: dotnet pack -c Release -o "$RUNNER_TEMP/package" "$PROJECT_FILENAME"
+
+      # The feed is HTTP only: the API key travels in clear text until the server supports HTTPS.
+      - name: Push
+        run: dotnet nuget push "$RUNNER_TEMP"/package/*.nupkg -k "${{ secrets.BAGET_API_KEY }}" -s "${{ secrets.BAGET_HOST }}" --allow-insecure-connections --skip-duplicate

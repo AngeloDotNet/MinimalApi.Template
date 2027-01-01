@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    name: ${{ matrix.variant.name }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - { name: default, args: "" }
+          - { name: jwt, args: "--auth jwt" }
+          - { name: sample, args: "--sample" }
+          - { name: rate-limit, args: "--rate-limit" }
+          - { name: otel, args: "--otel" }
+          - { name: redis, args: "--redis" }
+          - { name: docker, args: "--docker --sql-version 2025" }
+          - { name: sql-logs, args: "--sql-logs --sql-version 2019" }
+          - { name: all, args: "--auth jwt --sample --rate-limit --otel --redis --docker --sql-logs" }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.x
+
+      - name: Start SQL Server
+        if: contains(matrix.variant.args, '--sample')
+        run: |
+          password="Ci1-$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$password" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          for attempt in $(seq 1 30); do
+            docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$password" -Q "SELECT 1" > /dev/null 2>&1 && break
+            sleep 2
+          done
+          echo "TEST_SQL_CONNECTION=Data Source=localhost;User ID=sa;Password=$password;TrustServerCertificate=True" >> "$GITHUB_ENV"
+
+      - name: Pack and install the template
+        run: |
+          dotnet pack MinimalApi.Template.csproj -c Release -o "$RUNNER_TEMP/package"
+          dotnet new install "$RUNNER_TEMP"/package/*.nupkg
+
+      - name: Generate a project
+        run: dotnet new minimalapi -n Demo -o "$RUNNER_TEMP/demo" ${{ matrix.variant.args }}
+
+      # Warnings include the NuGet audit, so a known vulnerability fails the build.
+      - name: Build
+        working-directory: ${{ runner.temp }}/demo
+        run: dotnet build -warnaserror
+
+      - name: Test
+        working-directory: ${{ runner.temp }}/demo
+        run: dotnet test --no-build
+
+      - name: Build the container image
+        if: contains(matrix.variant.args, '--docker')
+        working-directory: ${{ runner.temp }}/demo
+        run: docker build .
