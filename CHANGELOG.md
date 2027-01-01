@@ -2,6 +2,10 @@
 
 ## 2027-01-01
 
+### Dependabot on develop
+
+- Dependabot opens its pull requests against `develop` instead of `main`.
+
 ### Rilascio 2.0.0
 
 The details are in the sections below.
