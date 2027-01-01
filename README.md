@@ -1,149 +1,186 @@
-<p align="center">
-  <img src="docs/banner.png" alt="MinimalApi.Template - a layered .NET 10 Minimal API starter" width="100%">
-</p>
+![MinimalApi.Template: punto di partenza a livelli per Minimal API .NET 10](https://raw.githubusercontent.com/AngeloDotNet/MinimalApi.Template/main/docs/banner.png)
 
 # MinimalApi.Template
 
-A `dotnet new` template that creates a layered ASP.NET Core Minimal API on .NET 10, with persistence, logging, API versioning, OpenAPI documentation and tests already wired up. Optional features are added only when you ask for them.
+[![ci](https://github.com/AngeloDotNet/MinimalApi.Template/actions/workflows/ci.yml/badge.svg)](https://github.com/AngeloDotNet/MinimalApi.Template/actions/workflows/ci.yml) ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-green)
 
-[![ci](https://github.com/AngeloDotNet/MinimalApi.Template/actions/workflows/ci.yml/badge.svg)](https://github.com/AngeloDotNet/MinimalApi.Template/actions/workflows/ci.yml)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+**Italiano** · [English](https://github.com/AngeloDotNet/MinimalApi.Template/blob/main/README.en.md)
 
-## Contents
+Template `dotnet new` che crea una Minimal API ASP.NET Core a livelli su .NET 10, con persistenza, log, versionamento, documentazione OpenAPI e test già collegati. Le funzioni opzionali si aggiungono solo se le chiedi.
 
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [Template options](#template-options)
-- [Generated solution](#generated-solution)
-- [Maintaining the template](#maintaining-the-template)
-- [Contributing](#contributing)
-- [License](#license)
+[Funzionalità](#funzionalità) · [Installazione](#installazione) · [Avvio rapido](#avvio-rapido) · [Opzioni](#opzioni-del-template) · [Pacchetti](#pacchetti) · [Documentazione](#documentazione) · [Sicurezza](#sicurezza) · [Licenza](#licenza)
 
-## Features
+---
 
-Every generated project includes:
+## Funzionalità
 
-| Area | What you get |
+Ogni progetto generato include:
+
+| Area | Cosa trovi |
 |---|---|
-| Architecture | API, business layer, data access layer and test projects |
-| Persistence | Entity Framework Core 10 with SQL Server, retry on failure, database exceptions as typed exceptions |
-| API | Minimal APIs discovered automatically, URL segment versioning, problem details for errors |
-| Documentation | OpenAPI with Swagger UI or Scalar, enabled in Development only by default |
-| Validation | FluentValidation endpoint filters |
-| Observability | Serilog structured logging, liveness and readiness health checks |
-| Security | CORS restricted to configured origins, forwarded headers limited to known proxies |
-| Quality | xUnit integration tests, `.editorconfig`, central package management, NuGet audit |
+| Architettura | Progetti API, business layer, data access layer e test |
+| Persistenza | Entity Framework Core 10 con SQL Server, nuovi tentativi sugli errori transitori, eccezioni tipizzate |
+| API | Minimal API scoperte automaticamente, versionamento nell'URL, errori come problem details |
+| Documentazione | OpenAPI con Swagger UI o Scalar, attiva per default solo in Development |
+| Validazione | Filtri FluentValidation sugli endpoint |
+| Osservabilità | Log strutturati con Serilog, health check di liveness e readiness |
+| Sicurezza | CORS limitato alle origini configurate, forwarded headers solo dai proxy noti |
+| Qualità | Test di integrazione xUnit, `.editorconfig`, versioni dei pacchetti centralizzate, audit NuGet |
 
-## Requirements
+---
+
+## Requisiti
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- SQL Server 2019 or later, to run the generated API against a database
-- Access to the BaGet feed `nuget.aepserver.it`, which hosts the template and the `TinyAppEngine` packages
-- Docker, only for the `--docker` option
+- SQL Server 2019 o successivo, per eseguire l'API generata su un database
+- Accesso al feed BaGet `nuget.aepserver.it`, che ospita il template e i pacchetti `TinyAppEngine`
+- Docker, solo per l'opzione `--docker`
 
-## Installation
+---
 
-1. Add the package source.
+## Installazione
+
+1. Aggiungi la sorgente dei pacchetti.
 
    ```shell
    dotnet nuget add source http://nuget.aepserver.it/v3/index.json --name Baget --allow-insecure-connections
    ```
 
-2. Install the template.
+2. Installa il template.
 
    ```shell
    dotnet new install MinimalApi.Template
    ```
 
 > [!WARNING]
-> The feed is served over HTTP, so packages are not protected in transit. Use it only on networks you trust.
+> Il feed usa HTTP, quindi i pacchetti non sono protetti in transito. Usalo solo da reti fidate.
 
-To update, run `dotnet new update`. To remove the template, run `dotnet new uninstall MinimalApi.Template`.
+Per aggiornare esegui `dotnet new update`; per rimuovere il template `dotnet new uninstall MinimalApi.Template`.
 
-## Quick start
+---
+
+## Avvio rapido
 
 ```shell
 dotnet new minimalapi -n Shop
 cd Shop
 
-dotnet user-secrets set "ConnectionStrings:SqlConnection" "<your connection string>" --project Shop.Api
+dotnet user-secrets set "ConnectionStrings:SqlConnection" "<stringa di connessione>" --project Shop.Api
 dotnet run --project Shop.Api
 ```
 
-The API listens on `https://localhost:5001`. In Development the documentation UI is served at the root address.
+L'API risponde su `https://localhost:5001`. In Development l'interfaccia di documentazione è all'indirizzo radice.
 
-| Endpoint | Description |
+| Endpoint | Descrizione |
 |---|---|
-| `GET /api/v1/test/hello` | Greeting message |
-| `GET /api/v1/test/datetime` | Current time, in the time zone of the optional `x-time-zone` header |
-| `GET /health/live` | The process is running |
-| `GET /health/ready` | The dependencies are reachable |
-| `GET /openapi/v1.json` | OpenAPI document |
+| `GET /api/v1/test/hello` | Messaggio di saluto |
+| `GET /api/v1/test/datetime` | Ora corrente, nel fuso dell'header facoltativo `x-time-zone` |
+| `GET /health/live` | Il processo è attivo |
+| `GET /health/ready` | Le dipendenze sono raggiungibili |
+| `GET /openapi/v1.json` | Documento OpenAPI |
 
-## Template options
+---
+
+## Opzioni del template
 
 ```shell
 dotnet new minimalapi -n Shop --auth jwt --sample --otel --sql-version 2025
 ```
 
-| Option | Values | Default | Adds |
+| Opzione | Valori | Default | Cosa aggiunge |
 |---|---|---|---|
-| `--auth` | `none`, `jwt` | `none` | JWT Bearer authentication and a protected sample endpoint |
-| `--sample` | flag | off | A `Product` CRUD with migration, validation, paging, auditing and soft delete |
-| `--rate-limit` | flag | off | Rate limiting per authenticated user or client address |
-| `--otel` | flag | off | OpenTelemetry traces and metrics, exported through OTLP |
-| `--redis` | flag | off | `HybridCache` and output caching backed by Redis, with sample endpoints |
-| `--sql-logs` | flag | off | A Serilog sink writing to SQL Server |
-| `--docker` | flag | off | `Dockerfile`, `.dockerignore` and `compose.yaml` |
-| `--sql-version` | `2019`, `2022`, `2025` | `2022` | The matching EF Core compatibility level |
+| `--auth` | `none`, `jwt` | `none` | Autenticazione JWT Bearer e un endpoint protetto di esempio |
+| `--sample` | flag | spenta | CRUD `Product` con migrazione, validazione, paginazione, audit e soft delete. Con `--auth jwt` tutti i suoi endpoint richiedono un token |
+| `--rate-limit` | flag | spenta | Limite di richieste per utente autenticato o indirizzo del client |
+| `--otel` | flag | spenta | Tracce e metriche OpenTelemetry, esportate con OTLP |
+| `--redis` | flag | spenta | `HybridCache` e output caching su Redis, con endpoint di esempio |
+| `--sql-logs` | flag | spenta | Log Serilog scritti anche su SQL Server |
+| `--docker` | flag | spenta | `Dockerfile`, `.dockerignore` e `compose.yaml` |
+| `--sql-version` | `2019`, `2022`, `2025` | `2022` | Compatibility level di EF Core corrispondente |
 
-Run `dotnet new minimalapi --help` to list the options from the command line.
+`dotnet new minimalapi --help` elenca le opzioni da riga di comando.
 
-## Generated solution
+> [!NOTE]
+> Con `--docker --sql-logs` insieme, il log su SQL può non funzionare al primo avvio: vedi la [issue #20](https://github.com/AngeloDotNet/MinimalApi.Template/issues/20).
+
+---
+
+## Pacchetti
+
+Il progetto generato si appoggia alle librerie [AppEngine](https://github.com/AngeloDotNet/appengine):
+
+| Pacchetto | Uso nel progetto |
+|---|---|
+| `TinyAppEngine` | OpenAPI, autenticazione, errori, risultati, serializzazione, localizzazione e rate limiting |
+| `TinyAppEngine.EFCore` | Endpoint CRUD, interceptor di audit e soft delete, migrazioni |
+| `TinyAppEngine.Validations` | Validazione degli endpoint con FluentValidation |
+| `TinyAppEngine.Results.Abstractions` | Tipo `Result` restituito dal business layer |
+| `TinyAppEngine.Logging.Serilog` | Arricchimento dei log con i dati della richiesta |
+| `TinyAppEngine.HealthChecks` | Endpoint `/health/live` e `/health/ready` |
+
+---
+
+## Soluzione generata
 
 ```text
 Shop/
-├── Shop.Api/                 Host, endpoints, configuration
-├── Shop.BusinessLayer/       Business logic and validators, independent of HTTP
-├── Shop.DataAccessLayer/     DbContext, entities, migrations
-├── Shop.Tests/               Integration tests
-├── Directory.Build.props     Shared build settings
-├── Directory.Packages.props  Package versions
-├── global.json               Required SDK
-└── README.md                 Configuration and day-to-day commands
+├── Shop.Api/                 Host, endpoint, configurazione
+├── Shop.BusinessLayer/       Logica e validatori, indipendenti da HTTP
+├── Shop.DataAccessLayer/     DbContext, entità, migrazioni
+├── Shop.Tests/               Test di integrazione
+├── Directory.Build.props     Impostazioni di build comuni
+├── Directory.Packages.props  Versioni dei pacchetti
+├── global.json               SDK richiesto
+├── README.md                 Configurazione e comandi (italiano)
+└── README.en.md              Lo stesso in inglese
 ```
 
-Dependencies point in one direction: `Api` → `BusinessLayer` → `DataAccessLayer`.
+Le dipendenze vanno in una sola direzione: `Api` → `BusinessLayer` → `DataAccessLayer`.
 
-Configuration, secrets, migrations, tests and containers are described in the `README.md` of the generated project ([source](content/MinimalApiTemplate/README.md)).
+---
 
-## Maintaining the template
+## Documentazione
 
-The template content lives in [`content/MinimalApiTemplate`](content/MinimalApiTemplate). Optional code is delimited by `#if (UseXxx)` blocks, driven by the symbols in [`template.json`](content/MinimalApiTemplate/.template.config/template.json), so verify changes on a generated project rather than on the source folder.
+- [Wiki di MinimalApi.Template](http://wiki.aepserver.it/minimalapi-template/intro)
+- [README del progetto generato](https://github.com/AngeloDotNet/MinimalApi.Template/blob/main/content/MinimalApiTemplate/README.md): configurazione, segreti, migrazioni, test e container
+- [CHANGELOG](https://github.com/AngeloDotNet/MinimalApi.Template/blob/main/CHANGELOG.md)
+
+---
+
+## Sicurezza
+
+- Nessun segreto nel repository: stringhe di connessione e chiavi arrivano da User Secrets o variabili d'ambiente.
+- La chiave JWT in `appsettings.Development.json` è generata per il solo sviluppo locale: non usarla altrove.
+- OpenAPI e interfaccia di documentazione vanno esposti solo in Development.
+- `compose.yaml` serve allo sviluppo locale, non alla produzione.
+- Controlla le vulnerabilità dei pacchetti con `dotnet list package --vulnerable --include-transitive`.
+
+---
+
+## Manutenzione del template
+
+Il contenuto è in `content/MinimalApiTemplate`. Il codice opzionale è racchiuso in blocchi `#if (UseXxx)`, guidati dai simboli di `.template.config/template.json`: le modifiche si verificano su un progetto generato, non sulla cartella sorgente.
 
 ```shell
 dotnet pack MinimalApi.Template.csproj -c Release -o ./out
-dotnet new install ./out/MinimalApi.Template.<version>.nupkg
+dotnet new install ./out/MinimalApi.Template.<versione>.nupkg
 dotnet new minimalapi -n Demo -o ../Demo --sample
 cd ../Demo
 dotnet build -warnaserror
 dotnet test
 ```
 
-The [`ci`](.github/workflows/ci.yml) workflow repeats these steps for each option and for all of them together.
+Il workflow `ci` ripete questi passi per ogni opzione e per tutte insieme.
 
-To release a new version:
+Per pubblicare una versione:
 
-1. Update `PackageVersion` in `MinimalApi.Template.csproj` and describe the changes in [CHANGELOG.md](CHANGELOG.md).
-2. Push a matching tag, for example `v2.0.0`. The [`publish`](.github/workflows/publish.yml) workflow verifies the template and pushes the package.
+1. Aggiorna `PackageVersion` in `MinimalApi.Template.csproj` e descrivi le modifiche nel CHANGELOG.
+2. Invia il tag corrispondente, per esempio `v2.0.0`: il workflow `publish` verifica il template e pubblica il pacchetto.
 
-## Contributing
+Issue e pull request sono benvenute: crea un branch di lavoro, tieni la modifica circoscritta e verifica che `ci` passi.
 
-Issues and pull requests are welcome. Create a feature branch, keep the change focused and make sure the `ci` workflow passes.
+---
 
-## License
+## Licenza
 
-Released under the [MIT License](LICENSE).
+Distribuito con licenza MIT: vedi [LICENSE](https://github.com/AngeloDotNet/MinimalApi.Template/blob/main/LICENSE).
