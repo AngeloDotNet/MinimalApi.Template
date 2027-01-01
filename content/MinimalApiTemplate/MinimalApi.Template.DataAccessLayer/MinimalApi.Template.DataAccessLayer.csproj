@@ -1,19 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-	<ItemGroup>
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.13" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.13" />
-		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
-		<PackageReference Include="TinyAppEngine" Version="1.0.62" />
-		<PackageReference Include="TinyAppEngine.EFCore" Version="1.0.27" />
-		<PackageReference Include="TinyAppEngine.Tools" Version="1.0.133" />
-		<PackageReference Include="TinyAppEngine.Validations" Version="1.0.15" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="EntityFrameworkCore.Exceptions.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="TinyAppEngine.EFCore" />
+  </ItemGroup>
 
 </Project>

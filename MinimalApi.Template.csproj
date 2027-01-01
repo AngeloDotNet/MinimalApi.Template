@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <PackageType>Template</PackageType>
-    <PackageVersion>1.0.85</PackageVersion>
+    <PackageVersion>2.0.0</PackageVersion>
     <PackageId>MinimalApi.Template</PackageId>
     <Title>Minimal Api Template</Title>
     <Authors>Angelo Pirola</Authors>
@@ -19,15 +19,17 @@
     <NoWarn>$(NoWarn);NU5128</NoWarn>
     <NoDefaultExcludes>true</NoDefaultExcludes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="content\**\*" Exclude="content\**\bin\**;templates\**\obj\**" />
+    <Content Include="content\**\*" Exclude="content\**\bin\**;content\**\obj\**;content\**\artifacts\**;content\**\.vs\**;content\**\*.user;content\**\appsettings.local.json" />
     <Compile Remove="**\*" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="README.md" Pack="true" PackagePath="\" />
+    <None Include="docs\icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
