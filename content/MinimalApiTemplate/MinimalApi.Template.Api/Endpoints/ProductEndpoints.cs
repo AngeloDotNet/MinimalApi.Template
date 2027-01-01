@@ -12,6 +12,11 @@ public class ProductEndpoints : IEndpointRouteHandlerBuilder
         var api = endpoints.NewVersionedApi("Products")
             .MapGroup("api/v{version:apiVersion}")
             .HasApiVersion(1.0);
+#if (UseJwt)
+
+        // Reads and writes both need a token: remove this line only for data that is meant to be public.
+        api.RequireAuthorization();
+#endif
 
         // Paged list, get by id, create, update and delete come from AppEngine.EFCore.
         api.MapCrudEndpoints<Product, int, ProductDto, CreateProductDto, UpdateProductDto, ApplicationDbContext>(

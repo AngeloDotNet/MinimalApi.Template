@@ -4,6 +4,10 @@
 
 Work of 2026-12-13 on branch `feature/template-2.0`.
 
+### Protected product endpoints (2027-01-01)
+
+- With `--auth jwt --sample`, all the product endpoints now require a token: before this change anyone could create, update and delete products.
+
 ### AppEngine packages (2026-12-31)
 
 - `TinyAppEngine` 6.0.2, `.EFCore` 5.0.4, `.Validations` 2.0.4; added `.Results.Abstractions` 1.0.2 and `.Logging.Serilog` 2.0.6; `.Tools` is no longer referenced directly.

@@ -1,6 +1,12 @@
 using System.Net;
+#if (UseJwt)
+using System.Net.Http.Headers;
+#endif
 using System.Net.Http.Json;
 using System.Text.Json;
+#if (UseJwt)
+using AppEngine.Auth.Interfaces;
+#endif
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +22,30 @@ public class ProductEndpointTests
 {
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
+#if (UseJwt)
+    [Theory]
+    [InlineData("GET", "/api/v1/products?pageNumber=1&pageSize=10")]
+    [InlineData("GET", "/api/v1/products/1")]
+    [InlineData("POST", "/api/v1/products")]
+    [InlineData("PUT", "/api/v1/products/1")]
+    [InlineData("DELETE", "/api/v1/products/1")]
+    public async Task Anonymous_product_requests_are_rejected(string method, string url)
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), url);
+
+        if (method is "POST" or "PUT")
+        {
+            request.Content = JsonContent.Create(new { name = "Keyboard", price = 49.90m });
+        }
+
+        using var response = await client.SendAsync(request, CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+#endif
     [Fact]
     public async Task Product_lifecycle()
     {
@@ -32,6 +62,10 @@ public class ProductEndpointTests
         try
         {
             using var client = factory.CreateClient();
+#if (UseJwt)
+            var token = await scope.ServiceProvider.GetRequiredService<IJwtBearerService>().CreateTokenAsync("tester");
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+#endif
 
             using var invalid = await client.PostAsJsonAsync("/api/v1/products", new { name = "", price = -1 }, CancellationToken);
             Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);

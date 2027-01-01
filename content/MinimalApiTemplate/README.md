@@ -63,6 +63,10 @@ Implement `IEndpointRouteHandlerBuilder` in the `Api` project: it is discovered 
 ## Authentication
 
 Endpoints marked with `RequireAuthorization()` expect a JWT Bearer token, see `Endpoints/SecureEndpoints.cs`. Issue tokens from your login endpoint with `IJwtBearerService.CreateTokenAsync`.
+<!--#if (UseSample) -->
+
+All the product endpoints, reads included, require a token.
+<!--#endif -->
 
 `appsettings.Development.json` contains a key generated for local development only. Never use it in another environment.
 <!--#endif -->
