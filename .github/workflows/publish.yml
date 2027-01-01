@@ -1,9 +1,9 @@
 name: publish
 
-# Publishing is explicit: push a tag "v<PackageVersion>", for example v2.0.0.
+# Publishing is explicit: push a tag equal to <PackageVersion>, for example 2.0.0.
 on:
   push:
-    tags: [ 'v*' ]
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
 
 permissions:
   contents: read
@@ -32,7 +32,7 @@ jobs:
       - name: Check that the tag matches the package version
         run: |
           version=$(dotnet msbuild "$PROJECT_FILENAME" -getProperty:PackageVersion)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match PackageVersion $version"
             exit 1
           fi

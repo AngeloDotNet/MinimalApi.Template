@@ -1,8 +1,30 @@
 # Changelog
 
-## 2.0.0 - not committed, not published
+## 2027-01-01
 
-Work of 2026-12-13 on branch `feature/template-2.0`.
+### Rilascio 2.0.0
+
+The details are in the sections below.
+
+**Added:**
+
+- Options `--auth jwt`, `--sample`, `--rate-limit`, `--otel`, `--redis`, `--sql-logs`, `--docker`, `--sql-version`.
+- Test project, health checks, `global.json`, `.editorconfig`, central package management, NuGet audit, user secrets.
+- README for the generated project, `ci` workflow, Dependabot, README banner.
+
+**Changed:**
+
+- **Breaking:** current AppEngine packages and libraries, xUnit 4, new sample routes and API project folder.
+- Publishing runs on tags equal to the package version, without the `v` prefix.
+
+**Fixed:**
+
+- CORS, time zone errors, package content, generated `.gitignore` and `NuGet.config`, EF Core logging.
+
+**Security:**
+
+- The sample product endpoints require a token with `--auth jwt`.
+- Default Swagger credentials removed; vulnerable `Microsoft.Bcl.Cryptography` replaced.
 
 ### Readmes in Italian and English (2027-01-01)
 
@@ -52,18 +74,12 @@ Work of 2026-12-13 on branch `feature/template-2.0`.
 - EF Core logged to the console bypassing Serilog, and pending model changes were silenced.
 - Default Swagger credentials removed from `appsettings.json`.
 
-### Added
-
-- Options `--auth jwt`, `--sample`, `--rate-limit`, `--otel`, `--redis`, `--sql-logs`, `--docker`, `--sql-version`.
-- Test project, health checks, `global.json`, `.editorconfig`, central package management, NuGet audit, user secrets.
-- README for the generated project, `ci` workflow, Dependabot, README banner.
-
 ### Changed
 
 - .NET packages updated to 10.0.16, TinyAppEngine packages to the latest versions of the private feed.
 - `Program.cs` split into extension methods; packages referenced by the project that uses them.
 - Unused `UseResponseCaching`, `ClientTimeProvider` and references removed.
-- Publishing now runs on `v*` tags, after `ci`, instead of on every push to `main`.
+- Publishing now runs on version tags, after `ci`, instead of on every push to `main`.
 - `README.md` rewritten.
 
 ### Not verified
