@@ -175,7 +175,7 @@ Il workflow `ci` ripete questi passi per ogni opzione e per tutte insieme.
 Per pubblicare una versione:
 
 1. Aggiorna `PackageVersion` in `MinimalApi.Template.csproj` e descrivi le modifiche nel CHANGELOG.
-2. Invia il tag corrispondente, per esempio `v2.0.0`: il workflow `publish` verifica il template e pubblica il pacchetto.
+2. Invia il tag corrispondente, per esempio `2.0.0`: il workflow `publish` verifica il template e pubblica il pacchetto.
 
 Issue e pull request sono benvenute: crea un branch di lavoro, tieni la modifica circoscritta e verifica che `ci` passi.
 
