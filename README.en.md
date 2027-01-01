@@ -175,7 +175,7 @@ The `ci` workflow repeats these steps for each option and for all of them togeth
 To release a new version:
 
 1. Update `PackageVersion` in `MinimalApi.Template.csproj` and describe the changes in the CHANGELOG.
-2. Push a matching tag, for example `v2.0.0`: the `publish` workflow verifies the template and pushes the package.
+2. Push a matching tag, for example `2.0.0`: the `publish` workflow verifies the template and pushes the package.
 
 Issues and pull requests are welcome: create a working branch, keep the change focused and make sure `ci` passes.
 
