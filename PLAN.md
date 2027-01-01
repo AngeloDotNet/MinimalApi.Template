@@ -50,4 +50,4 @@
 - Ricontrollo i difetti di AppEngine annotati nel changelog e segnalo quelli ancora presenti.
 - SQL Server, Docker e Redis reali: se non disponibili in locale, lo dichiaro come non verificato.
 
-Tag `v2.0.0`, push e pubblicazione restano fuori finché non li chiedi.
+Tag `2.0.0`, push e pubblicazione restano fuori finché non li chiedi.
