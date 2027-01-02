@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02
+
+### Kit rules update
+
+- Project rules aligned with the kit template (`core.md` 4.13). Errors and results use only the AppEngine types.
+
 ## 2027-01-01
 
 ### Dependabot on develop
