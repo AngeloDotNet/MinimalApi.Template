@@ -1,4 +1,7 @@
 using AppEngine.EFCore.Endpoints;
+#if (UseIdempotency)
+using AppEngine.Idempotency;
+#endif
 using MinimalApi.Template.BusinessLayer.Products;
 using MinimalApi.Template.DataAccessLayer;
 using MinimalApi.Template.DataAccessLayer.Products;
@@ -16,6 +19,11 @@ public class ProductEndpoints : IEndpointRouteHandlerBuilder
 
         // Reads and writes both need a token: remove this line only for data that is meant to be public.
         api.RequireAuthorization();
+#endif
+#if (UseIdempotency)
+
+        // A write repeated with the same Idempotency-Key runs once; reads are not affected.
+        api.WithEngineIdempotency();
 #endif
 
         // Paged list, get by id, create, update and delete come from AppEngine.EFCore.

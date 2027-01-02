@@ -96,6 +96,7 @@ dotnet new minimalapi -n Shop --auth jwt --sample --otel --sql-version 2025
 | `--redis` | flag | off | `HybridCache` and output caching backed by Redis, with sample endpoints |
 | `--sql-logs` | flag | off | A Serilog sink writing to SQL Server |
 | `--repository` | flag | off | Generic repository and unit of work registered in DI; the repository only with `--sample`, for `Product`, whose endpoints stay on the `DbContext` |
+| `--idempotency` | flag | off | Writes repeated with the same `Idempotency-Key` run once; needs `--auth jwt`, otherwise it is not added. With `--redis` the keys live in Redis |
 | `--docker` | flag | off | `Dockerfile`, `.dockerignore` and `compose.yaml` |
 | `--sql-version` | `2019`, `2022`, `2025` | `2022` | The matching EF Core compatibility level |
 
@@ -115,6 +116,8 @@ The generated project is built on the [AppEngine](https://github.com/AngeloDotNe
 | `TinyAppEngine` | OpenAPI, authentication, errors, results, serialization, localization and rate limiting |
 | `TinyAppEngine.EFCore` | CRUD endpoints, audit and soft delete interceptors, migrations |
 | `TinyAppEngine.EFCore.Repositories`, `.EFCore.UnitOfWork` | Repository and unit of work (`--repository`) |
+| `TinyAppEngine.CorrelationId` | Request identifier in responses and logs |
+| `TinyAppEngine.Idempotency`, `.Idempotency.Redis` | Request idempotency (`--idempotency`, on Redis with `--redis`) |
 | `TinyAppEngine.Validations` | Endpoint validation with FluentValidation |
 | `TinyAppEngine.Results.Abstractions` | The `Result` type returned by the business layer |
 | `TinyAppEngine.Logging.Serilog` | Log enrichment with request data |

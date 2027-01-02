@@ -25,9 +25,11 @@ jobs:
           - { name: otel, args: "--otel" }
           - { name: redis, args: "--redis" }
           - { name: repository, args: "--repository" }
+          - { name: idempotency, args: "--idempotency --auth jwt --sample" }
+          - { name: idempotency-redis, args: "--idempotency --auth jwt --redis --sample" }
           - { name: docker, args: "--docker --sql-version 2025" }
           - { name: sql-logs, args: "--sql-logs --sql-version 2019" }
-          - { name: all, args: "--auth jwt --sample --rate-limit --otel --redis --docker --sql-logs --repository" }
+          - { name: all, args: "--auth jwt --sample --rate-limit --otel --redis --docker --sql-logs --repository --idempotency" }
 
     steps:
       - name: Checkout
