@@ -6,6 +6,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="TinyAppEngine.EFCore" />
+    <!--#if (UseRepository) -->
+    <PackageReference Include="TinyAppEngine.EFCore.Repositories" />
+    <PackageReference Include="TinyAppEngine.EFCore.UnitOfWork" />
+    <!--#endif -->
   </ItemGroup>
 
 </Project>

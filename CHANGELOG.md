@@ -2,6 +2,14 @@
 
 ## 2027-01-02
 
+### Option --repository
+
+**Why:** let a generated project use the AppEngine repository and unit of work without wiring them by hand.
+
+**What:** new template option, off by default, adding `TinyAppEngine.EFCore.Repositories` 3.0.2 and `TinyAppEngine.EFCore.UnitOfWork` 4.0.3 with their registration; `Product` repository with `--sample`. CI covers the new variant.
+
+**Check:** generated variants default, `--sample`, `--repository`, `--repository --sample` and all options build with no warnings and their tests pass (the SQL Server test is skipped locally).
+
 ### Kit rules update
 
 **Why:** keep the project rules aligned with the kit template (`core.md` 4.13).

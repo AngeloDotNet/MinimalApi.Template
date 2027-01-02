@@ -24,9 +24,10 @@ jobs:
           - { name: rate-limit, args: "--rate-limit" }
           - { name: otel, args: "--otel" }
           - { name: redis, args: "--redis" }
+          - { name: repository, args: "--repository" }
           - { name: docker, args: "--docker --sql-version 2025" }
           - { name: sql-logs, args: "--sql-logs --sql-version 2019" }
-          - { name: all, args: "--auth jwt --sample --rate-limit --otel --redis --docker --sql-logs" }
+          - { name: all, args: "--auth jwt --sample --rate-limit --otel --redis --docker --sql-logs --repository" }
 
     steps:
       - name: Checkout

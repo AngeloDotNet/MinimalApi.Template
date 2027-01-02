@@ -148,7 +148,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 
 ## Eccezioni alle regole globali
 <!-- Ogni deroga va motivata. Se vuota, vale tutto il resto. -->
-- [nessuna]
+- **Commenti nei sorgenti del template (`content/`):** in inglese, deroga a `core.md` §6.9, per coerenza con il codice generato (2027-01-02)
 <!-- GitHub CLI: riga fissa letta dal hook guard-commands (git-flusso.md, «Integrazione GitHub»). Si scrive con la risposta dell'utente alla domanda unica per progetto, aggiungendo la data tra parentesi. Push e tag non la richiedono. -->
 - **GitHub CLI (gh) installata:** sì (2026-11-08)
 - **GitHub Project del repository:** sì (2026-12-03)

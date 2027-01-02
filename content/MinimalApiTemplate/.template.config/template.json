@@ -25,6 +25,7 @@
     "rateLimit": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge il rate limiting per indirizzo IP." },
     "otel": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge OpenTelemetry (trace e metriche, export OTLP)." },
     "redis": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge HybridCache e output caching su Redis." },
+    "repository": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge il repository generico e la unit of work di TinyAppEngine." },
     "docker": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Aggiunge Dockerfile e compose.yaml." },
     "sqlLogs": { "type": "parameter", "datatype": "bool", "defaultValue": "false", "description": "Scrive i log anche su SQL Server." },
     "sqlVersion": {
@@ -77,6 +78,7 @@
     "UseRateLimit": { "type": "computed", "value": "(rateLimit)" },
     "UseOtel": { "type": "computed", "value": "(otel)" },
     "UseRedis": { "type": "computed", "value": "(redis)" },
+    "UseRepository": { "type": "computed", "value": "(repository)" },
     "UseDocker": { "type": "computed", "value": "(docker)" },
     "UseSqlLogs": { "type": "computed", "value": "(sqlLogs)" }
   },
@@ -99,6 +101,7 @@
         { "condition": "(!UseRateLimit)", "exclude": [ "**/RateLimitTests.cs" ] },
         { "condition": "(!UseSample)", "exclude": [ "**/Products/**", "**/Migrations/**", "**/ProductEndpoints.cs", "**/ProductEndpointTests.cs" ] },
         { "condition": "(!UseRedis)", "exclude": [ "**/CacheEndpoints.cs" ] },
+        { "condition": "(!UseRepository)", "exclude": [ "**/RepositoryTests.cs" ] },
         { "condition": "(!UseDocker)", "exclude": [ "Dockerfile", "compose.yaml", ".dockerignore" ] }
       ]
     }
