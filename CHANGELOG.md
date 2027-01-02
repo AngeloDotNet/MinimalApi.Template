@@ -2,6 +2,14 @@
 
 ## 2027-01-02
 
+### Tests and CI for the new options
+
+**Why:** some behaviour of the new options was not covered by any test or CI variant.
+
+**What:** generated tests for paging out of range, for the defaults of the optional middleware and, with `--redis`, for the data and output caches (in memory stores, no Redis needed, so the Redis level of the data cache is not exercised). Three CI variants: `jwt-sample`, `redis-docker` and `idempotency-no-sample`. The features table of the root READMEs now lists the security headers and the middleware.
+
+**Check:** the 15 CI variants, generated locally, build with no warnings and their tests pass (LocalDB for the database). Docker, a real Redis and the new CI jobs were not run.
+
 ### Middleware switches and option --idempotency
 
 **Why:** give the generated API a complete and ordered pipeline that can be adjusted from configuration.

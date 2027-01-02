@@ -102,7 +102,7 @@
         { "condition": "(!UseJwt)", "exclude": [ "**/SecureEndpoints.cs", "**/SecureEndpointTests.cs" ] },
         { "condition": "(!UseRateLimit)", "exclude": [ "**/RateLimitTests.cs" ] },
         { "condition": "(!UseSample)", "exclude": [ "**/Products/**", "**/Migrations/**", "**/ProductEndpoints.cs", "**/ProductEndpointTests.cs" ] },
-        { "condition": "(!UseRedis)", "exclude": [ "**/CacheEndpoints.cs" ] },
+        { "condition": "(!UseRedis)", "exclude": [ "**/CacheEndpoints.cs", "**/CacheTests.cs" ] },
         { "condition": "(!UseRepository)", "exclude": [ "**/RepositoryTests.cs" ] },
         { "condition": "(!UseIdempotency)", "exclude": [ "**/IdempotencyTests.cs" ] },
         { "condition": "(!UseDocker)", "exclude": [ "Dockerfile", "compose.yaml", ".dockerignore" ] }

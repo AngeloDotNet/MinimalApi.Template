@@ -44,4 +44,8 @@
     <ProjectReference Include="..\MinimalApi.Template.BusinessLayer\MinimalApi.Template.BusinessLayer.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MinimalApi.Template.Tests" />
+  </ItemGroup>
+
 </Project>

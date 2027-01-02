@@ -101,6 +101,19 @@ public class ProductEndpointTests
             var page = await client.GetFromJsonAsync<JsonElement>("/api/v1/products?pageNumber=1&pageSize=10", CancellationToken);
             Assert.Equal("Mouse", Assert.Single(page.GetProperty("items").EnumerateArray()).GetProperty("name").GetString());
 
+            // A page out of range is refused, never a server error.
+            string[] outOfRange =
+            [
+                "pageNumber=0&pageSize=10", "pageNumber=-1&pageSize=10", "pageNumber=1&pageSize=0", "pageNumber=1&pageSize=-1",
+                "pageNumber=2147483647&pageSize=100", "pageNumber=abc&pageSize=10", "pageNumber=99999999999&pageSize=10"
+            ];
+            foreach (var query in outOfRange)
+            {
+                using var refused = await client.GetAsync($"/api/v1/products?{query}", CancellationToken);
+                Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+            }
+
+            // Just above the maximum page size.
             using var tooLarge = await client.GetAsync("/api/v1/products?pageNumber=1&pageSize=101", CancellationToken);
             Assert.Equal(HttpStatusCode.BadRequest, tooLarge.StatusCode);
 
