@@ -16,6 +16,7 @@
     <PackageVersion Include="Serilog.Expressions" Version="5.1.1" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageVersion Include="TinyAppEngine" Version="6.0.2" />
+    <PackageVersion Include="TinyAppEngine.CorrelationId" Version="1.0.2" />
     <PackageVersion Include="TinyAppEngine.EFCore" Version="5.0.4" />
     <PackageVersion Include="TinyAppEngine.HealthChecks" Version="1.0.4" />
     <PackageVersion Include="TinyAppEngine.Logging.Serilog" Version="2.0.6" />
@@ -24,6 +25,12 @@
     <!--#if (UseRepository) -->
     <PackageVersion Include="TinyAppEngine.EFCore.Repositories" Version="3.0.2" />
     <PackageVersion Include="TinyAppEngine.EFCore.UnitOfWork" Version="4.0.3" />
+    <!--#endif -->
+    <!--#if (UseIdempotency) -->
+    <PackageVersion Include="TinyAppEngine.Idempotency" Version="1.0.5" />
+    <!--#if (UseRedis) -->
+    <PackageVersion Include="TinyAppEngine.Idempotency.Redis" Version="1.0.2" />
+    <!--#endif -->
     <!--#endif -->
     <!--#if (UseSqlLogs) -->
     <PackageVersion Include="Serilog.Sinks.MSSqlServer" Version="10.0.1" />

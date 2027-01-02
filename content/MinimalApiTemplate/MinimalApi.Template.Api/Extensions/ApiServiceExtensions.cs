@@ -1,7 +1,14 @@
 #if (UseJwt)
 using AppEngine.Auth;
 #endif
+using AppEngine.CorrelationId;
 using AppEngine.Errors;
+#if (UseIdempotency)
+using AppEngine.Idempotency;
+#if (UseRedis)
+using AppEngine.Idempotency.Redis;
+#endif
+#endif
 using AppEngine.Localization;
 using AppEngine.OpenApi.Extensions;
 using AppEngine.OpenApi.Options;
@@ -44,6 +51,8 @@ internal static class ApiServiceExtensions
         services.AddHttpJsonOptions();
         services.AddRequestLocalization(appSettings.SupportedCultures.Distinct().ToArray());
         services.AddResponseCompression();
+        services.AddEngineCorrelationId(builder.Configuration);
+        AddOptionalMiddleware(builder);
 
         // Disable FluentValidation's built-in localization to use custom error messages.
         ValidatorOptions.Global.LanguageManager.Enabled = false;
@@ -93,6 +102,13 @@ internal static class ApiServiceExtensions
 
         AddRedisCaching(builder);
 #endif
+#if (UseIdempotency)
+
+        services.AddEngineIdempotency(builder.Configuration);
+#if (UseRedis)
+        services.AddEngineRedisIdempotencyStore(builder.Configuration);
+#endif
+#endif
 
         return appSettings;
     }
@@ -101,6 +117,7 @@ internal static class ApiServiceExtensions
     private static void AddCorsFromConfiguration(WebApplicationBuilder builder)
     {
         var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        var correlationIdHeader = builder.Configuration["CorrelationId:HeaderName"] ?? "X-Correlation-Id";
 
         builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
         {
@@ -110,9 +127,49 @@ internal static class ApiServiceExtensions
                     .AllowAnyHeader()
                     .WithMethods("GET", "POST", "PUT", "DELETE")
                     .AllowCredentials()
-                    .WithExposedHeaders(HeaderNames.ContentDisposition);
+                    .WithExposedHeaders(HeaderNames.ContentDisposition, correlationIdHeader);
             }
         }));
+    }
+
+    // Services of the middleware that are off by default: registered only when switched on.
+    private static void AddOptionalMiddleware(WebApplicationBuilder builder)
+    {
+        // Read once: the pipeline takes the same instance, so services and middleware cannot disagree.
+        var middleware = MiddlewareSettings.Read(builder.Configuration);
+        builder.Services.AddSingleton(middleware);
+
+        if (middleware.CookiePolicy)
+        {
+            builder.Services.Configure<CookiePolicyOptions>(options =>
+            {
+                options.HttpOnly = Microsoft.AspNetCore.CookiePolicy.HttpOnlyPolicy.Always;
+                options.Secure = CookieSecurePolicy.Always;
+                options.MinimumSameSitePolicy = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
+            });
+        }
+
+        if (middleware.Session)
+        {
+            // In memory unless a distributed cache is registered, so one instance only.
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(options =>
+            {
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
+            });
+        }
+
+        if (middleware.Antiforgery)
+        {
+            builder.Services.AddAntiforgery();
+        }
+
+        if (middleware.ResponseCaching)
+        {
+            builder.Services.AddResponseCaching();
+        }
     }
 
     // Behind a reverse proxy that is not on the loopback address, list it in "ForwardedHeaders:KnownProxies"

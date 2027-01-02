@@ -2,6 +2,14 @@
 
 ## 2027-01-02
 
+### Middleware switches and option --idempotency
+
+**Why:** give the generated API a complete and ordered pipeline that can be adjusted from configuration.
+
+**What:** security headers, correlation ID (new package `TinyAppEngine.CorrelationId` 1.0.2) and status code pages always on; HSTS (never in Development), HTTPS redirection and compression can be switched off, static files, cookie policy, session, antiforgery and response caching can be switched on in the `Middleware` section of `appsettings.json`. The rate limiter now runs between authentication and authorization, so rejected requests are counted. New option `--idempotency` (`TinyAppEngine.Idempotency` 1.0.5, only with `--auth jwt`; with `--redis` the keys are in Redis, which then needs a password, also in `compose.yaml`). An unknown key in `Middleware` stops the startup.
+
+**Check:** generated variants build with no warnings and their tests pass; with LocalDB all 30 tests of `--idempotency --auth jwt --sample` pass, including the one that sends the same create twice. Redis and Docker were not run.
+
 ### Option --repository
 
 **Why:** let a generated project use the AppEngine repository and unit of work without wiring them by hand.

@@ -44,6 +44,10 @@ Settings live in `appsettings.json`. Override them with user secrets (Developmen
 <!--#if (UseRateLimit) -->
 | `RateLimiting:AnonymousPermitLimit`, `AuthenticatedPermitLimit`, `Window` | Requests allowed in each window per client address, or per authenticated user |
 <!--#endif -->
+<!--#if (UseIdempotency && UseRedis) -->
+| `Redis:Host`, `Port`, `Password`, `UseTls` | Redis for the idempotency keys. The password is required: user secrets or `Redis__Password`, and repeat it in `ConnectionStrings:Redis` (`...,password=...`) |
+| `Idempotency:KeyPrefix` | Prefix of the keys in Redis: one for each application |
+<!--#endif -->
 <!--#if (UseRedis) -->
 | `ConnectionStrings:Redis` | Redis server used for caching |
 <!--#endif -->
@@ -53,6 +57,21 @@ Settings live in `appsettings.json`. Override them with user secrets (Developmen
 <!--#if (UseOtel) -->
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector. Telemetry is exported only when set |
 <!--#endif -->
+
+## Middleware
+
+Always on: security headers, correlation ID (`X-Correlation-Id`, also in the logs) and problem details for error responses without a body. The others are switched on and off in the `Middleware` section of `appsettings.json`:
+
+| Key | Default | Notes |
+|---|---|---|
+| `Hsts` | on | Never in Development |
+| `HttpsRedirection` | on | |
+| `ResponseCompression` | on | |
+| `StaticFiles` | off | Files in `wwwroot` |
+| `CookiePolicy` | off | `HttpOnly`, `Secure`, `SameSite=Lax` cookies |
+| `Session` | off | In memory, so for one instance only, unless a distributed cache is registered. Several instances also need shared Data Protection keys |
+| `Antiforgery` | off | For endpoints that receive forms. Several instances need shared Data Protection keys |
+| `ResponseCaching` | off | Follows the `Cache-Control` headers |
 
 ## Adding endpoints
 
@@ -71,6 +90,32 @@ All the product endpoints, reads included, require a token.
 <!--#endif -->
 
 `appsettings.Development.json` contains a key generated for local development only. Never use it in another environment.
+<!--#endif -->
+<!--#if (UseIdempotency) -->
+
+## Idempotency
+
+A write repeated with the same `Idempotency-Key` header runs once and receives the response already produced. The token must carry the `NameIdentifier` claim with the stable id of the user, added when you issue it:
+
+```csharp
+await jwt.CreateTokenAsync(userName, [new Claim(ClaimTypes.NameIdentifier, userId)]);
+```
+
+Without the claim, a request with a key is answered with 500.
+<!--#if (UseSample) -->
+
+It is enabled on the product writes.
+<!--#else -->
+
+Enable it on an endpoint or a group with `WithEngineIdempotency()`.
+<!--#endif -->
+<!--#if (UseRedis) -->
+
+The keys live in Redis and are shared by the instances. When Redis does not answer, a request with a key receives 503 and is not executed.
+<!--#else -->
+
+The keys are kept in memory: they apply to one instance only and are lost on restart.
+<!--#endif -->
 <!--#endif -->
 <!--#if (UseRedis) -->
 

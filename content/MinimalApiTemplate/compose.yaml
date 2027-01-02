@@ -1,4 +1,7 @@
 # Local development only. Set the database password in a ".env" file next to this one: SA_PASSWORD=...
+#if (UseIdempotency && UseRedis)
+# and the Redis one: REDIS_PASSWORD=... (without commas)
+#endif
 services:
   api:
     build: .
@@ -11,7 +14,11 @@ services:
       ConnectionStrings__LogsConnection: "Data Source=sqlserver;Initial Catalog=MinimalApi.Template;User ID=sa;Password=${SA_PASSWORD:?set SA_PASSWORD};TrustServerCertificate=True"
 #endif
       Database__ApplyMigrationsOnStartup: "true"
-#if (UseRedis)
+#if (UseIdempotency && UseRedis)
+      ConnectionStrings__Redis: "redis:6379,password=${REDIS_PASSWORD:?set REDIS_PASSWORD}"
+      Redis__Host: "redis"
+      Redis__Password: "${REDIS_PASSWORD:?set REDIS_PASSWORD}"
+#elseif (UseRedis)
       ConnectionStrings__Redis: "redis:6379"
 #endif
 #if (UseOtel)
@@ -38,6 +45,9 @@ services:
 
   redis:
     image: redis:8-alpine
+#if (UseIdempotency)
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD}"]
+#endif
 #endif
 #if (UseOtel)
 

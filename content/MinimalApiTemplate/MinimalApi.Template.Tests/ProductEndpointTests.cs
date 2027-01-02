@@ -3,6 +3,9 @@ using System.Net;
 using System.Net.Http.Headers;
 #endif
 using System.Net.Http.Json;
+#if (UseIdempotency)
+using System.Security.Claims;
+#endif
 using System.Text.Json;
 #if (UseJwt)
 using AppEngine.Auth.Interfaces;
@@ -63,16 +66,34 @@ public class ProductEndpointTests
         {
             using var client = factory.CreateClient();
 #if (UseJwt)
+#if (UseIdempotency)
+            // Idempotency tells users apart by this claim.
+            var token = await scope.ServiceProvider.GetRequiredService<IJwtBearerService>()
+                .CreateTokenAsync("tester", [new Claim(ClaimTypes.NameIdentifier, "1")]);
+#else
             var token = await scope.ServiceProvider.GetRequiredService<IJwtBearerService>().CreateTokenAsync("tester");
+#endif
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 #endif
 
             using var invalid = await client.PostAsJsonAsync("/api/v1/products", new { name = "", price = -1 }, CancellationToken);
             Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
 
+#if (UseIdempotency && !UseRedis)
+            // The same request sent twice with the same key creates one product: the list below has a single item.
+            client.DefaultRequestHeaders.Add("Idempotency-Key", "create-keyboard");
+            using var first = await client.PostAsJsonAsync("/api/v1/products", new { name = "Keyboard", price = 49.90m }, CancellationToken);
+#endif
             using var created = await client.PostAsJsonAsync("/api/v1/products", new { name = "Keyboard", price = 49.90m }, CancellationToken);
             Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+#if (UseIdempotency && !UseRedis)
+            client.DefaultRequestHeaders.Remove("Idempotency-Key");
+#endif
             var id = (await created.Content.ReadFromJsonAsync<JsonElement>(CancellationToken)).GetProperty("id").GetInt32();
+#if (UseIdempotency && !UseRedis)
+            Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+            Assert.Equal(id, (await first.Content.ReadFromJsonAsync<JsonElement>(CancellationToken)).GetProperty("id").GetInt32());
+#endif
 
             using var updated = await client.PutAsJsonAsync($"/api/v1/products/{id}", new { name = "Mouse", price = 19.90m }, CancellationToken);
             Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
