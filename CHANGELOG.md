@@ -4,7 +4,11 @@
 
 ### Kit rules update
 
-- Project rules aligned with the kit template (`core.md` 4.13). Errors and results use only the AppEngine types.
+**Why:** keep the project rules aligned with the kit template (`core.md` 4.13).
+
+**What:** rule files under `.claude/`, `_template/avvio-progetto.md` and `CLAUDE.md`. Errors and results use only the AppEngine types.
+
+**Check:** the comparison with the template reports only `NuGet.config` as different, kept on purpose.
 
 ## 2027-01-01
 
