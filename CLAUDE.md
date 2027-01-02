@@ -19,7 +19,7 @@ I moduli sono in `.claude/rules/` e Claude Code li carica da solo. Sempre carica
 
 Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella sua voce di `~/.claude/kit-progetti.json`, spenta per default) le regole si allineano da sole all'avvio della sessione; le domande in sospeso si risolvono una alla volta con `/kit:regole` (caso C).
 
-- **Versione delle regole copiate:** `core.md` v4.11 del 2026-12-31
+- **Versione delle regole copiate:** `core.md` v4.13 del 2027-01-02
 - **Moduli rimossi o non attivati (fuori ambito):** frontend, frontend-angular, frontend-sicurezza-test, blazor, mobile (template di sola API); docker, backend-email, feature-workflow (non attivati)
 - **Moduli opzionali attivati:** `backend-infra.md` (2026-12-31), per la cache e l'opzione `--redis`
 
@@ -39,7 +39,7 @@ Con la sincronizzazione attiva per il progetto (`"sincronizzazione": true` nella
 - **Repository (Clean e Vertical Slice):** [no (default) | sì: per aggregato o generico `IRepository<T>`, motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2b e §2c)
 - **Forma di handler/servizio:** [handler dedicato alla feature | service con interfaccia registrata nella DI | altra firma: ..] (decisa una volta per progetto; vedi `backend-architecture.md` §2a)
 - **Specification pattern:** [no (default: metodi di estensione su `IQueryable<T>`) | sì: motivo, ambito] (valutato a ogni progetto, non presunto; vedi `backend-architecture.md` §2c)
-- **Gestione errori/risultati:** tipi di AppEngine se il progetto usa `TinyAppEngine.Results.Abstractions`, altrimenti OperationResults (Marco Minerva) — non si chiede (vedi `backend.md` §1)
+- **Gestione errori/risultati:** tipi di AppEngine (`TinyAppEngine.Results.Abstractions` e `TinyAppEngine.Results`) — non si chiede (vedi `backend.md` §1)
 - **Validazione backend:** [FluentValidation (default, preferita alle Data Annotation) | deroga: .. (motivo)]
 - **Esposizione del documento OpenAPI:** [solo build (nessun endpoint) | solo Development | anche produzione: protezione ..] (chiesto ogni volta, non presunto; la UI Swagger resta solo in Development)
 - **Versioni API:** [una sola (`v1`) | corrente `v..` e precedente `v..`, data di dismissione ..] (la data si concorda quando nasce la seconda versione; vedi `contratto.md` §1)
