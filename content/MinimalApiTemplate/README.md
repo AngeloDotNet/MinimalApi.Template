@@ -44,6 +44,10 @@ Le impostazioni sono in `appsettings.json`. Si sovrascrivono con gli User Secret
 <!--#if (UseRateLimit) -->
 | `RateLimiting:AnonymousPermitLimit`, `AuthenticatedPermitLimit`, `Window` | Richieste ammesse in ogni finestra per indirizzo del client o per utente autenticato |
 <!--#endif -->
+<!--#if (UseIdempotency && UseRedis) -->
+| `Redis:Host`, `Port`, `Password`, `UseTls` | Redis per le chiavi di idempotenza. La password è obbligatoria: User Secrets o `Redis__Password`, e va ripetuta in `ConnectionStrings:Redis` (`...,password=...`) |
+| `Idempotency:KeyPrefix` | Prefisso delle chiavi su Redis: uno per applicazione |
+<!--#endif -->
 <!--#if (UseRedis) -->
 | `ConnectionStrings:Redis` | Server Redis usato per la cache |
 <!--#endif -->
@@ -53,6 +57,21 @@ Le impostazioni sono in `appsettings.json`. Si sovrascrivono con gli User Secret
 <!--#if (UseOtel) -->
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Collector OTLP. La telemetria viene esportata solo se impostato |
 <!--#endif -->
+
+## Middleware
+
+Sempre attivi: header di sicurezza, correlation ID (`X-Correlation-Id`, anche nei log) e problem details per le risposte di errore senza corpo. Gli altri si accendono e spengono dalla sezione `Middleware` di `appsettings.json`:
+
+| Chiave | Predefinito | Note |
+|---|---|---|
+| `Hsts` | attivo | Mai in Development |
+| `HttpsRedirection` | attivo | |
+| `ResponseCompression` | attivo | |
+| `StaticFiles` | spento | File in `wwwroot` |
+| `CookiePolicy` | spento | Cookie `HttpOnly`, `Secure`, `SameSite=Lax` |
+| `Session` | spento | In memoria, quindi per una sola istanza, salvo cache distribuita registrata. Con più istanze servono anche chiavi Data Protection condivise |
+| `Antiforgery` | spento | Serve agli endpoint che ricevono form. Con più istanze servono chiavi Data Protection condivise |
+| `ResponseCaching` | spento | Segue le intestazioni `Cache-Control` |
 
 ## Aggiungere endpoint
 
@@ -72,6 +91,32 @@ Tutti gli endpoint dei prodotti, letture comprese, richiedono un token.
 
 `appsettings.Development.json` contiene una chiave generata per il solo sviluppo locale. Non usarla in altri ambienti.
 <!--#endif -->
+<!--#if (UseIdempotency) -->
+
+## Idempotenza
+
+Una scrittura ripetuta con la stessa intestazione `Idempotency-Key` viene eseguita una volta sola e riceve la risposta già prodotta. Il token deve contenere il claim `NameIdentifier` con l'id stabile dell'utente, da aggiungere quando lo emetti:
+
+```csharp
+await jwt.CreateTokenAsync(userName, [new Claim(ClaimTypes.NameIdentifier, userId)]);
+```
+
+Senza il claim, una richiesta con la chiave risponde 500.
+<!--#if (UseSample) -->
+
+È attiva sulle scritture dei prodotti.
+<!--#else -->
+
+Si attiva su un endpoint o un gruppo con `WithEngineIdempotency()`.
+<!--#endif -->
+<!--#if (UseRedis) -->
+
+Le chiavi stanno su Redis e sono condivise tra le istanze. Se Redis non risponde, la richiesta con la chiave riceve 503 e non viene eseguita.
+<!--#else -->
+
+Le chiavi stanno in memoria: valgono per una sola istanza e si perdono al riavvio.
+<!--#endif -->
+<!--#endif -->
 <!--#if (UseRedis) -->
 
 ## Cache
@@ -79,6 +124,20 @@ Tutti gli endpoint dei prodotti, letture comprese, richiedono un token.
 `Endpoints/CacheEndpoints.cs` mostra le due cache: `GET /api/v1/cache/data` usa `HybridCache` (memoria, poi Redis), `GET /api/v1/cache/output` memorizza l'intera risposta con l'output caching. Entrambe scadono dopo 30 secondi.
 <!--#endif -->
 
+<!--#if (UseRepository) -->
+## Repository e unit of work
+
+`IUnitOfWork` è registrata per `ApplicationDbContext`. Il repository non salva mai: dopo le modifiche chiama `SaveChangesAsync` della unit of work.
+
+Il template usa `NoTracking`: un'entità letta senza tracking va passata a `Update` del repository prima di salvare, altrimenti la modifica si perde senza errori. Per una transazione usa `ExecuteInTransactionAsync`, con letture e modifiche dentro l'operazione: `BeginTransactionAsync` non è compatibile con `EnableRetryOnFailure`, attivo nel template.
+<!--#if (UseSample) -->
+
+`IRepository<Product, int>` è registrato con gli ordinamenti `name` (predefinito) e `price`. Non controlla permessi né proprietà dei record: vanno aggiunti negli endpoint che lo usano. Gli endpoint di `Product` restano sul `DbContext`.
+<!--#endif -->
+
+Per un'altra entità, registrala in `Extensions/PersistenceExtensions.cs` con `AddPersistence`.
+
+<!--#endif -->
 ## Migrazioni del database
 
 ```shell

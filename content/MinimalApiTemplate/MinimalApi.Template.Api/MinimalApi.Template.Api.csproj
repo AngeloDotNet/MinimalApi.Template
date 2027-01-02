@@ -13,9 +13,16 @@
     <PackageReference Include="Serilog.Expressions" />
     <PackageReference Include="Serilog.Sinks.Console" />
     <PackageReference Include="TinyAppEngine" />
+    <PackageReference Include="TinyAppEngine.CorrelationId" />
     <PackageReference Include="TinyAppEngine.HealthChecks" />
     <PackageReference Include="TinyAppEngine.Logging.Serilog" />
     <PackageReference Include="TinyAppEngine.Validations" />
+    <!--#if (UseIdempotency) -->
+    <PackageReference Include="TinyAppEngine.Idempotency" />
+    <!--#if (UseRedis) -->
+    <PackageReference Include="TinyAppEngine.Idempotency.Redis" />
+    <!--#endif -->
+    <!--#endif -->
     <!--#if (UseSqlLogs) -->
     <PackageReference Include="Serilog.Sinks.MSSqlServer" />
     <!--#endif -->
@@ -35,6 +42,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MinimalApi.Template.BusinessLayer\MinimalApi.Template.BusinessLayer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MinimalApi.Template.Tests" />
   </ItemGroup>
 
 </Project>

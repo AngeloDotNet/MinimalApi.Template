@@ -20,13 +20,19 @@ jobs:
         variant:
           - { name: default, args: "" }
           - { name: jwt, args: "--auth jwt" }
+          - { name: jwt-sample, args: "--auth jwt --sample" }
           - { name: sample, args: "--sample" }
           - { name: rate-limit, args: "--rate-limit" }
           - { name: otel, args: "--otel" }
           - { name: redis, args: "--redis" }
+          - { name: redis-docker, args: "--redis --docker --sample" }
+          - { name: repository, args: "--repository" }
+          - { name: idempotency, args: "--idempotency --auth jwt --sample" }
+          - { name: idempotency-no-sample, args: "--idempotency --auth jwt" }
+          - { name: idempotency-redis, args: "--idempotency --auth jwt --redis --sample" }
           - { name: docker, args: "--docker --sql-version 2025" }
           - { name: sql-logs, args: "--sql-logs --sql-version 2019" }
-          - { name: all, args: "--auth jwt --sample --rate-limit --otel --redis --docker --sql-logs" }
+          - { name: all, args: "--auth jwt --sample --rate-limit --otel --redis --docker --sql-logs --repository --idempotency" }
 
     steps:
       - name: Checkout

@@ -1,6 +1,11 @@
+using AppEngine.CorrelationId;
 using AppEngine.EFCore.DependencyInjection;
 using AppEngine.HealthChecks;
+#if (UseIdempotency)
+using AppEngine.Idempotency;
+#endif
 using AppEngine.OpenApi.Options;
+using AppEngine.Security;
 using MinimalApi.Template.DataAccessLayer;
 using Scalar.AspNetCore;
 using Serilog;
@@ -17,11 +22,46 @@ internal static class PipelineExtensions
             app.ApplyMigrations<ApplicationDbContext>();
         }
 
+        var middleware = app.Services.GetRequiredService<MiddlewareSettings>();
+
+        // The order matters: https://learn.microsoft.com/aspnet/core/fundamentals/middleware/
         app.UseForwardedHeaders();
-        app.UseSerilogRequestLogging(options => options.IncludeQueryInRequestPath = true);
+        app.UseEngineCorrelationId();
+        app.UseSecurityHeaders();
+        app.UseSerilogRequestLogging(options =>
+        {
+            options.IncludeQueryInRequestPath = true;
+            options.EnrichDiagnosticContext = (diagnosticContext, context) =>
+                diagnosticContext.Set("CorrelationId", context.GetCorrelationId());
+        });
         app.UseExceptionHandler();
-        app.UseHttpsRedirection();
-        app.UseResponseCompression();
+        app.UseStatusCodePages();
+
+        // Never in Development: the browser would force HTTPS on localhost for the following days.
+        if (middleware.Hsts && !app.Environment.IsDevelopment())
+        {
+            app.UseHsts();
+        }
+
+        if (middleware.HttpsRedirection)
+        {
+            app.UseHttpsRedirection();
+        }
+
+        if (middleware.ResponseCompression)
+        {
+            app.UseResponseCompression();
+        }
+
+        if (middleware.StaticFiles)
+        {
+            app.UseStaticFiles();
+        }
+
+        if (middleware.CookiePolicy)
+        {
+            app.UseCookiePolicy();
+        }
 
         if (app.Configuration.GetValue<bool>("ApiDocumentation:Enabled"))
         {
@@ -33,12 +73,35 @@ internal static class PipelineExtensions
         app.UseRequestLocalization();
 #if (UseJwt)
         app.UseAuthentication();
-        app.UseAuthorization();
 #endif
 #if (UseRateLimit)
+        // After authentication, to count by user, and before authorization, to count rejected requests too.
         app.UseRateLimiter();
 #endif
+#if (UseJwt)
+        app.UseAuthorization();
+#endif
+#if (UseIdempotency)
+        // After authorization: a saved response is replayed without running the endpoint again.
+        app.UseEngineIdempotency();
+#endif
+
+        if (middleware.Session)
+        {
+            app.UseSession();
+        }
+
+        if (middleware.Antiforgery)
+        {
+            app.UseAntiforgery();
+        }
+
+        if (middleware.ResponseCaching)
+        {
+            app.UseResponseCaching();
+        }
 #if (UseRedis)
+
         app.UseOutputCache();
 #endif
 
