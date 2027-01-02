@@ -24,7 +24,8 @@ Every generated project includes:
 | Documentation | OpenAPI with Swagger UI or Scalar, enabled in Development only by default |
 | Validation | FluentValidation endpoint filters |
 | Observability | Serilog structured logging, liveness and readiness health checks |
-| Security | CORS restricted to configured origins, forwarded headers limited to known proxies |
+| Security | Security headers, HSTS and HTTPS redirection, CORS restricted to configured origins, forwarded headers limited to known proxies |
+| Middleware | Ordered pipeline with compression and correlation ID; session, antiforgery and others are switched on from configuration |
 | Quality | xUnit integration tests, `.editorconfig`, central package management, NuGet audit |
 
 ---

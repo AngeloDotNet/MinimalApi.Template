@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Session;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MinimalApi.Template.Api.Extensions;
 
 namespace MinimalApi.Template.Tests;
 
@@ -81,6 +83,21 @@ public class MiddlewareTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var response = await client.SendAsync(request, CancellationToken);
 
         Assert.Equal(expected, response.Content.Headers.ContentEncoding.Contains("gzip"));
+    }
+
+    [Fact]
+    public void With_no_configuration_only_the_safe_middleware_is_on()
+    {
+        var settings = MiddlewareSettings.Read(new ConfigurationBuilder().Build());
+
+        Assert.True(settings.Hsts);
+        Assert.True(settings.HttpsRedirection);
+        Assert.True(settings.ResponseCompression);
+        Assert.False(settings.StaticFiles);
+        Assert.False(settings.CookiePolicy);
+        Assert.False(settings.Session);
+        Assert.False(settings.Antiforgery);
+        Assert.False(settings.ResponseCaching);
     }
 
     [Fact]
