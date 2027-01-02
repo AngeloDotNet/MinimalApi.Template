@@ -2,10 +2,19 @@
 using AppEngine.EFCore.DependencyInjection;
 using AppEngine.EFCore.Interceptors;
 #endif
+#if (UseRepository)
+#if (UseSample)
+using AppEngine.EFCore.Repositories.DependencyInjection;
+#endif
+using AppEngine.EFCore.UnitOfWork.DependencyInjection;
+#endif
 using AppEngine.HealthChecks;
 using EntityFramework.Exceptions.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using MinimalApi.Template.DataAccessLayer;
+#if (UseRepository && UseSample)
+using MinimalApi.Template.DataAccessLayer.Products;
+#endif
 
 namespace MinimalApi.Template.Api.Extensions;
 
@@ -48,6 +57,18 @@ internal static class PersistenceExtensions
 #endif
         });
 
+#if (UseRepository)
+        // The repository never saves: call the unit of work (or the context) to persist the changes.
+        builder.Services.AddUnitOfWork<ApplicationDbContext>();
+#if (UseSample)
+
+        // Only these names are accepted as sort order; the first one is the default.
+        builder.Services.AddPersistence<Product, int, ApplicationDbContext>(sort => sort
+            .Add("name", product => product.Name)
+            .Add("price", product => product.Price));
+#endif
+
+#endif
         builder.Services.AddEngineHealthChecks(builder.Configuration)
             .AddEngineDatabaseCheck<ApplicationDbContext>();
 

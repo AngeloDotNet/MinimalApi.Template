@@ -79,6 +79,20 @@ All the product endpoints, reads included, require a token.
 `Endpoints/CacheEndpoints.cs` shows the two caches: `GET /api/v1/cache/data` uses `HybridCache` (memory, then Redis), `GET /api/v1/cache/output` stores the whole response with output caching. Both expire after 30 seconds.
 <!--#endif -->
 
+<!--#if (UseRepository) -->
+## Repository and unit of work
+
+`IUnitOfWork` is registered for `ApplicationDbContext`. The repository never saves: after your changes call `SaveChangesAsync` on the unit of work.
+
+The template uses `NoTracking`: pass an entity read without tracking to the repository `Update` before saving, otherwise the change is lost without any error. For a transaction use `ExecuteInTransactionAsync`, reading and changing inside the operation: `BeginTransactionAsync` does not work with `EnableRetryOnFailure`, which the template enables.
+<!--#if (UseSample) -->
+
+`IRepository<Product, int>` is registered with the `name` (default) and `price` sort orders. It checks neither permissions nor record ownership: add them in the endpoints that use it. The `Product` endpoints stay on the `DbContext`.
+<!--#endif -->
+
+For another entity, register it in `Extensions/PersistenceExtensions.cs` with `AddPersistence`.
+
+<!--#endif -->
 ## Database migrations
 
 ```shell

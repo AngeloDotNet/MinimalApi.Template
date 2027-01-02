@@ -79,6 +79,20 @@ Tutti gli endpoint dei prodotti, letture comprese, richiedono un token.
 `Endpoints/CacheEndpoints.cs` mostra le due cache: `GET /api/v1/cache/data` usa `HybridCache` (memoria, poi Redis), `GET /api/v1/cache/output` memorizza l'intera risposta con l'output caching. Entrambe scadono dopo 30 secondi.
 <!--#endif -->
 
+<!--#if (UseRepository) -->
+## Repository e unit of work
+
+`IUnitOfWork` è registrata per `ApplicationDbContext`. Il repository non salva mai: dopo le modifiche chiama `SaveChangesAsync` della unit of work.
+
+Il template usa `NoTracking`: un'entità letta senza tracking va passata a `Update` del repository prima di salvare, altrimenti la modifica si perde senza errori. Per una transazione usa `ExecuteInTransactionAsync`, con letture e modifiche dentro l'operazione: `BeginTransactionAsync` non è compatibile con `EnableRetryOnFailure`, attivo nel template.
+<!--#if (UseSample) -->
+
+`IRepository<Product, int>` è registrato con gli ordinamenti `name` (predefinito) e `price`. Non controlla permessi né proprietà dei record: vanno aggiunti negli endpoint che lo usano. Gli endpoint di `Product` restano sul `DbContext`.
+<!--#endif -->
+
+Per un'altra entità, registrala in `Extensions/PersistenceExtensions.cs` con `AddPersistence`.
+
+<!--#endif -->
 ## Migrazioni del database
 
 ```shell

@@ -21,6 +21,10 @@
     <PackageVersion Include="TinyAppEngine.Logging.Serilog" Version="2.0.6" />
     <PackageVersion Include="TinyAppEngine.Results.Abstractions" Version="1.0.2" />
     <PackageVersion Include="TinyAppEngine.Validations" Version="2.0.4" />
+    <!--#if (UseRepository) -->
+    <PackageVersion Include="TinyAppEngine.EFCore.Repositories" Version="3.0.2" />
+    <PackageVersion Include="TinyAppEngine.EFCore.UnitOfWork" Version="4.0.3" />
+    <!--#endif -->
     <!--#if (UseSqlLogs) -->
     <PackageVersion Include="Serilog.Sinks.MSSqlServer" Version="10.0.1" />
     <!--#endif -->
